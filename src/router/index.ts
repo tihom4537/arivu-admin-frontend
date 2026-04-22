@@ -380,6 +380,23 @@ function getFirstAccessibleRoute(authStore: ReturnType<typeof useAuthStore>): st
 router.beforeEach(async (to, _from, next) => {
   const authStore = useAuthStore()
 
+  // Dev bypass: mock a super-admin session and skip all auth checks
+  if (import.meta.env.VITE_DEV_BYPASS_AUTH === 'true') {
+    if (!authStore.isAuthenticated) {
+      authStore.setAuth({
+        user: {
+          id: 'dev-user',
+          email: 'dev@arivu.local',
+          full_name: 'Dev User',
+          organization_id: 'dev-org',
+          is_super_admin: true,
+          role: { id: 'dev-role', name: 'super_admin', is_system: true, permissions: [] },
+        },
+      })
+    }
+    return next()
+  }
+
   // Check if route requires auth
   if (to.meta.requiresAuth !== false) {
     if (!authStore.isAuthenticated) {
