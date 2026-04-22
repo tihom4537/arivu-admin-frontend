@@ -52,7 +52,8 @@ api.interceptors.response.use(
     const isAuthEndpoint = originalRequest?.url?.startsWith('/auth/')
 
     // Handle 401 errors - try to refresh token (but not for auth endpoints)
-    if (error.response?.status === 401 && !originalRequest._retry && !isAuthEndpoint) {
+    const isDevBypass = import.meta.env.VITE_DEV_BYPASS_AUTH === 'true'
+    if (error.response?.status === 401 && !originalRequest._retry && !isAuthEndpoint && !isDevBypass) {
       originalRequest._retry = true
 
       try {
