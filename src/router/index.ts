@@ -246,68 +246,44 @@ const router = createRouter({
           component: () => import('@/views/calling/CallTransfersView.vue'),
           meta: { permission: 'call_transfers' }
         },
-        // ── Arivu Admin module ─────────────────────────────────────────────
-        {
-          path: 'arivu',
-          name: 'arivu-overview',
-          component: () => import('@/views/arivu/OverviewView.vue'),
-          meta: { permission: 'arivu.admin' }
-        },
-        {
-          path: 'arivu/librarians',
-          name: 'arivu-librarians',
-          component: () => import('@/views/arivu/LibrariansView.vue'),
-          meta: { permission: 'arivu.admin' }
-        },
-        {
-          path: 'arivu/activities',
-          name: 'arivu-activities',
-          component: () => import('@/views/arivu/ActivitiesView.vue'),
-          meta: { permission: 'arivu.admin' }
-        },
-        {
-          path: 'arivu/training',
-          name: 'arivu-training',
-          component: () => import('@/views/arivu/TrainingView.vue'),
-          meta: { permission: 'arivu.admin' }
-        },
-        {
-          path: 'arivu/activity-ideas',
-          name: 'arivu-activity-ideas',
-          component: () => import('@/views/arivu/ActivityIdeasView.vue'),
-          meta: { permission: 'arivu.admin' }
-        },
-        {
-          path: 'arivu/stories',
-          name: 'arivu-stories',
-          component: () => import('@/views/arivu/StoriesView.vue'),
-          meta: { permission: 'arivu.admin' }
-        },
-        {
-          path: 'arivu/digital-support',
-          name: 'arivu-digital-support',
-          component: () => import('@/views/arivu/DigitalSupportView.vue'),
-          meta: { permission: 'arivu.admin' }
-        },
-        {
-          path: 'arivu/circulars',
-          name: 'arivu-circulars',
-          component: () => import('@/views/arivu/CircularsView.vue'),
-          meta: { permission: 'arivu.admin' }
-        },
-        {
-          path: 'arivu/nudges',
-          name: 'arivu-nudges',
-          component: () => import('@/views/arivu/NudgesView.vue'),
-          meta: { permission: 'arivu.admin' }
-        },
-        {
-          path: 'arivu/free-chat',
-          name: 'arivu-free-chat',
-          component: () => import('@/views/arivu/FreeChatView.vue'),
-          meta: { permission: 'arivu.admin' }
-        }
       ]
+    },
+    // ── Arivu Admin — all screens use the light standalone layout ──────
+    {
+      path: '/arivu',
+      name: 'arivu-overview',
+      component: () => import('@/views/arivu/ArivuHomeView.vue'),
+      meta: { requiresAuth: true, permission: 'arivu.admin' }
+    },
+    {
+      path: '/arivu/active-librarians',
+      name: 'arivu-active-librarians',
+      component: () => import('@/views/arivu/ActiveLibrariansView.vue'),
+      meta: { requiresAuth: true, permission: 'arivu.admin' }
+    },
+    {
+      path: '/arivu/active-librarians/state',
+      name: 'arivu-active-librarians-state',
+      component: () => import('@/views/arivu/ActiveLibrariansStateView.vue'),
+      meta: { requiresAuth: true, permission: 'arivu.admin' }
+    },
+    {
+      path: '/arivu/district/:name',
+      name: 'arivu-district',
+      component: () => import('@/views/arivu/DistrictView.vue'),
+      meta: { requiresAuth: true, permission: 'arivu.admin' }
+    },
+    {
+      path: '/arivu/taluk/:name',
+      name: 'arivu-taluk',
+      component: () => import('@/views/arivu/TalukView.vue'),
+      meta: { requiresAuth: true, permission: 'arivu.admin' }
+    },
+    {
+      path: '/arivu/librarian/:name',
+      name: 'arivu-librarian',
+      component: () => import('@/views/arivu/LibrarianProfileView.vue'),
+      meta: { requiresAuth: true, permission: 'arivu.admin' }
     },
     {
       path: '/:pathMatch(.*)*',

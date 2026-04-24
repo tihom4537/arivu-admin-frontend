@@ -1,0 +1,644 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+import ActivityOverTime from '@/components/arivu/ActivityOverTime.vue'
+import MoreDetailsLink from '@/components/arivu/MoreDetailsLink.vue'
+
+const router = useRouter()
+const isSidebarCollapsed = ref(true)
+
+const navItems = [
+  { icon: '📅', label: 'Monthly Circulars',    hasDot: true  },
+  { icon: '📸', label: 'Submitted Activities', hasDot: false },
+  { icon: '📖', label: 'Training Resources',   hasDot: false },
+  { icon: '💡', label: 'Activity Ideas',        hasDot: false },
+  { icon: '📝', label: 'Shared experiences',   hasDot: false },
+  { icon: '🖥️', label: 'Digital Support',     hasDot: false },
+  { icon: '📊', label: 'Librarian Profiles',   hasDot: false },
+  { icon: '➡️', label: 'Nudges',              hasDot: false },
+]
+
+const stateOptions   = ['Karnataka (Dummy)', 'Andhra Pradesh (Dummy)', 'Tamil Nadu (Dummy)']
+const districtOptions = ['Mysuru', 'Bengaluru Urban', 'Hassan', 'Udupi', 'Dakshina Kannada']
+const talukOptions    = ['Hunsur', 'H.D. Kote', 'Periyapatna', 'Nanjangud', 'T. Narasipura']
+
+function onStateChange(e: Event) {
+  const sel = e.target as HTMLSelectElement
+  if (sel.selectedIndex === 0) return
+  sel.selectedIndex = 0
+  router.push('/arivu/active-librarians/state')
+}
+function onDistrictChange(e: Event) {
+  const sel = e.target as HTMLSelectElement
+  if (sel.selectedIndex === 0) return
+  const val = districtOptions[sel.selectedIndex - 1]
+  sel.selectedIndex = 0
+  router.push(`/arivu/district/${encodeURIComponent(val)}`)
+}
+function onTalukChange(e: Event) {
+  const sel = e.target as HTMLSelectElement
+  if (sel.selectedIndex === 0) return
+  const val = talukOptions[sel.selectedIndex - 1]
+  sel.selectedIndex = 0
+  router.push(`/arivu/taluk/${encodeURIComponent(val)}`)
+}
+
+type Classification = 'Power User' | 'Active' | 'Silent'
+
+interface Librarian {
+  initials: string
+  avatarBg: string
+  name: string
+  gramPanchayat: string
+  classification: Classification
+  lastActive: string
+  msgsWeek: number
+  avgMsgs: number
+  trend: number
+}
+
+const selectedLibrarian = ref<string>('Meenakshi Babu')
+
+const librarians: Librarian[] = [
+  // ── Power Users (12) ────────────────────────────────────────────────────
+  { initials: 'MB', avatarBg: '#075e54', name: 'Meenakshi Babu',    gramPanchayat: 'Hunsur GP',             classification: 'Power User', lastActive: 'Today',     msgsWeek: 52, avgMsgs: 50, trend:  14 },
+  { initials: 'RK', avatarBg: '#075e54', name: 'Rajesh Kumar',      gramPanchayat: 'Bachahalli GP',          classification: 'Power User', lastActive: 'Today',     msgsWeek: 48, avgMsgs: 46, trend:  11 },
+  { initials: 'VS', avatarBg: '#075e54', name: 'Vijayalakshmi S.',  gramPanchayat: 'Narasimharajapura GP',   classification: 'Power User', lastActive: 'Today',     msgsWeek: 46, avgMsgs: 44, trend:   9 },
+  { initials: 'MN', avatarBg: '#075e54', name: 'Manjunath N.',      gramPanchayat: 'H.D. Kote GP',          classification: 'Power User', lastActive: 'Today',     msgsWeek: 45, avgMsgs: 43, trend:  12 },
+  { initials: 'GR', avatarBg: '#075e54', name: 'Gayathri Rao',      gramPanchayat: 'Koppa GP',              classification: 'Power User', lastActive: 'Today',     msgsWeek: 44, avgMsgs: 42, trend:   7 },
+  { initials: 'SN', avatarBg: '#075e54', name: 'Srinivas Naik',     gramPanchayat: 'Hullahalli GP',          classification: 'Power User', lastActive: 'Today',     msgsWeek: 43, avgMsgs: 41, trend:   8 },
+  { initials: 'KD', avatarBg: '#075e54', name: 'Kavitha Devi',      gramPanchayat: 'Bettadapura GP',         classification: 'Power User', lastActive: 'Yesterday', msgsWeek: 42, avgMsgs: 40, trend:   6 },
+  { initials: 'PR', avatarBg: '#075e54', name: 'Priya Ramesh',      gramPanchayat: 'Nagavalli GP',           classification: 'Power User', lastActive: 'Yesterday', msgsWeek: 41, avgMsgs: 39, trend:   7 },
+  { initials: 'VB', avatarBg: '#075e54', name: 'Venkatesh Babu',    gramPanchayat: 'Kavalande GP',           classification: 'Power User', lastActive: 'Yesterday', msgsWeek: 40, avgMsgs: 38, trend:   6 },
+  { initials: 'LK', avatarBg: '#075e54', name: 'Latha Kumar',       gramPanchayat: 'Nanjangud GP',           classification: 'Power User', lastActive: 'Yesterday', msgsWeek: 39, avgMsgs: 37, trend:   5 },
+  { initials: 'HM', avatarBg: '#075e54', name: 'Hanumesh M.',       gramPanchayat: 'T. Narasipura GP',       classification: 'Power User', lastActive: 'Yesterday', msgsWeek: 38, avgMsgs: 36, trend:   8 },
+  { initials: 'SP', avatarBg: '#075e54', name: 'Suresh Patil',      gramPanchayat: 'Saragur GP',             classification: 'Power User', lastActive: 'Apr 23',    msgsWeek: 37, avgMsgs: 35, trend:   5 },
+  // ── Active (53) ─────────────────────────────────────────────────────────
+  { initials: 'KR', avatarBg: '#16a34a', name: 'Kavitha R.',        gramPanchayat: 'Bannur GP',              classification: 'Active', lastActive: 'Today',     msgsWeek: 36, avgMsgs: 34, trend:   4 },
+  { initials: 'AN', avatarBg: '#16a34a', name: 'Anitha N.',         gramPanchayat: 'Piriyapatna GP',         classification: 'Active', lastActive: 'Today',     msgsWeek: 34, avgMsgs: 32, trend:   3 },
+  { initials: 'RS', avatarBg: '#16a34a', name: 'Ravi S.',           gramPanchayat: 'K.R. Nagar GP',          classification: 'Active', lastActive: 'Today',     msgsWeek: 33, avgMsgs: 31, trend:   2 },
+  { initials: 'SM', avatarBg: '#16a34a', name: 'Suma M.',           gramPanchayat: 'Mysuru GP',              classification: 'Active', lastActive: 'Today',     msgsWeek: 32, avgMsgs: 30, trend:   3 },
+  { initials: 'RN', avatarBg: '#16a34a', name: 'Rekha N.',          gramPanchayat: 'Yeslur GP',              classification: 'Active', lastActive: 'Today',     msgsWeek: 31, avgMsgs: 29, trend:   2 },
+  { initials: 'BK', avatarBg: '#16a34a', name: 'Basavaraju K.',     gramPanchayat: 'Bilikere GP',            classification: 'Active', lastActive: 'Today',     msgsWeek: 30, avgMsgs: 28, trend:   4 },
+  { initials: 'VR', avatarBg: '#16a34a', name: 'Vasantha Rani',     gramPanchayat: 'Antharasante GP',        classification: 'Active', lastActive: 'Yesterday', msgsWeek: 29, avgMsgs: 27, trend:   1 },
+  { initials: 'PD', avatarBg: '#16a34a', name: 'Pushpa Devi',       gramPanchayat: 'Kenchanahalli GP',       classification: 'Active', lastActive: 'Yesterday', msgsWeek: 28, avgMsgs: 26, trend:   2 },
+  { initials: 'MH', avatarBg: '#16a34a', name: 'Mahesh H.',         gramPanchayat: 'Hunsur GP',              classification: 'Active', lastActive: 'Yesterday', msgsWeek: 27, avgMsgs: 25, trend:   1 },
+  { initials: 'NS', avatarBg: '#16a34a', name: 'Nirmala S.',        gramPanchayat: 'Bachahalli GP',          classification: 'Active', lastActive: 'Yesterday', msgsWeek: 26, avgMsgs: 24, trend:   0 },
+  { initials: 'SV', avatarBg: '#16a34a', name: 'Savitha V.',        gramPanchayat: 'H.D. Kote GP',          classification: 'Active', lastActive: 'Yesterday', msgsWeek: 25, avgMsgs: 24, trend:   1 },
+  { initials: 'GN', avatarBg: '#16a34a', name: 'Ganesh N.',         gramPanchayat: 'Koppa GP',               classification: 'Active', lastActive: 'Apr 23',    msgsWeek: 24, avgMsgs: 23, trend:  -1 },
+  { initials: 'MJ', avatarBg: '#16a34a', name: 'Manjula J.',        gramPanchayat: 'Bettadapura GP',         classification: 'Active', lastActive: 'Apr 23',    msgsWeek: 23, avgMsgs: 22, trend:  -1 },
+  { initials: 'LD', avatarBg: '#16a34a', name: 'Lokesh D.',         gramPanchayat: 'Hullahalli GP',          classification: 'Active', lastActive: 'Apr 23',    msgsWeek: 22, avgMsgs: 21, trend:  -2 },
+  { initials: 'SR', avatarBg: '#16a34a', name: 'Sarala Rao',        gramPanchayat: 'Nagavalli GP',           classification: 'Active', lastActive: 'Apr 22',    msgsWeek: 22, avgMsgs: 20, trend:  -1 },
+  { initials: 'VK', avatarBg: '#16a34a', name: 'Vidya K.',          gramPanchayat: 'Kavalande GP',           classification: 'Active', lastActive: 'Apr 22',    msgsWeek: 21, avgMsgs: 20, trend:  -2 },
+  { initials: 'PG', avatarBg: '#16a34a', name: 'Praveen G.',        gramPanchayat: 'Nanjangud GP',           classification: 'Active', lastActive: 'Apr 22',    msgsWeek: 21, avgMsgs: 19, trend:   0 },
+  { initials: 'HB', avatarBg: '#16a34a', name: 'Harish B.',         gramPanchayat: 'T. Narasipura GP',       classification: 'Active', lastActive: 'Apr 22',    msgsWeek: 20, avgMsgs: 19, trend:  -1 },
+  { initials: 'KM', avatarBg: '#16a34a', name: 'Kamala M.',         gramPanchayat: 'Bannur GP',              classification: 'Active', lastActive: 'Apr 22',    msgsWeek: 20, avgMsgs: 18, trend:  -2 },
+  { initials: 'DH', avatarBg: '#16a34a', name: 'Deepa Hegde',       gramPanchayat: 'Piriyapatna GP',         classification: 'Active', lastActive: 'Apr 21',    msgsWeek: 19, avgMsgs: 18, trend:  -3 },
+  { initials: 'NG', avatarBg: '#16a34a', name: 'Nagesh G.',         gramPanchayat: 'K.R. Nagar GP',          classification: 'Active', lastActive: 'Apr 21',    msgsWeek: 19, avgMsgs: 18, trend:  -2 },
+  { initials: 'RM', avatarBg: '#16a34a', name: 'Ramesh M.',         gramPanchayat: 'Saragur GP',             classification: 'Active', lastActive: 'Apr 21',    msgsWeek: 18, avgMsgs: 17, trend:  -2 },
+  { initials: 'UL', avatarBg: '#16a34a', name: 'Usha Lakshmi',      gramPanchayat: 'Hunsur GP',              classification: 'Active', lastActive: 'Apr 21',    msgsWeek: 18, avgMsgs: 17, trend:  -1 },
+  { initials: 'GS', avatarBg: '#16a34a', name: 'Girish S.',         gramPanchayat: 'Bilikere GP',            classification: 'Active', lastActive: 'Apr 20',    msgsWeek: 17, avgMsgs: 16, trend:  -3 },
+  { initials: 'PL', avatarBg: '#16a34a', name: 'Pushpalatha',       gramPanchayat: 'Kenchanahalli GP',       classification: 'Active', lastActive: 'Apr 20',    msgsWeek: 17, avgMsgs: 16, trend:  -2 },
+  { initials: 'AL', avatarBg: '#16a34a', name: 'Ashwini L.',        gramPanchayat: 'Antharasante GP',        classification: 'Active', lastActive: 'Apr 20',    msgsWeek: 16, avgMsgs: 15, trend:  -3 },
+  { initials: 'MD', avatarBg: '#16a34a', name: 'Mohan Das',         gramPanchayat: 'Yeslur GP',              classification: 'Active', lastActive: 'Apr 20',    msgsWeek: 16, avgMsgs: 15, trend:  -4 },
+  { initials: 'BR', avatarBg: '#16a34a', name: 'Bhavana R.',        gramPanchayat: 'Bachahalli GP',          classification: 'Active', lastActive: 'Apr 19',    msgsWeek: 15, avgMsgs: 15, trend:  -2 },
+  { initials: 'SS', avatarBg: '#16a34a', name: 'Santosh S.',        gramPanchayat: 'H.D. Kote GP',          classification: 'Active', lastActive: 'Apr 19',    msgsWeek: 15, avgMsgs: 14, trend:  -3 },
+  { initials: 'MD2',avatarBg: '#16a34a', name: 'Manjula D.',        gramPanchayat: 'Koppa GP',               classification: 'Active', lastActive: 'Apr 19',    msgsWeek: 14, avgMsgs: 14, trend:  -2 },
+  { initials: 'RB', avatarBg: '#16a34a', name: 'Raghu B.',          gramPanchayat: 'Narasimharajapura GP',   classification: 'Active', lastActive: 'Apr 19',    msgsWeek: 14, avgMsgs: 13, trend:  -3 },
+  { initials: 'SG', avatarBg: '#16a34a', name: 'Swathi G.',         gramPanchayat: 'Nanjangud GP',           classification: 'Active', lastActive: 'Apr 18',    msgsWeek: 13, avgMsgs: 13, trend:  -2 },
+  { initials: 'KP', avatarBg: '#16a34a', name: 'Kavya P.',          gramPanchayat: 'T. Narasipura GP',       classification: 'Active', lastActive: 'Apr 18',    msgsWeek: 13, avgMsgs: 12, trend:  -3 },
+  { initials: 'DP', avatarBg: '#16a34a', name: 'Divya P.',          gramPanchayat: 'Bannur GP',              classification: 'Active', lastActive: 'Apr 18',    msgsWeek: 12, avgMsgs: 12, trend:  -2 },
+  { initials: 'HA', avatarBg: '#16a34a', name: 'Hemavathi A.',      gramPanchayat: 'Piriyapatna GP',         classification: 'Active', lastActive: 'Apr 18',    msgsWeek: 12, avgMsgs: 11, trend:  -3 },
+  { initials: 'NK', avatarBg: '#16a34a', name: 'Nagaraj K.',        gramPanchayat: 'K.R. Nagar GP',          classification: 'Active', lastActive: 'Apr 17',    msgsWeek: 11, avgMsgs: 11, trend:  -4 },
+  { initials: 'PC', avatarBg: '#16a34a', name: 'Prabha C.',         gramPanchayat: 'Saragur GP',             classification: 'Active', lastActive: 'Apr 17',    msgsWeek: 11, avgMsgs: 11, trend:  -3 },
+  { initials: 'AB', avatarBg: '#16a34a', name: 'Anand B.',          gramPanchayat: 'Hunsur GP',              classification: 'Active', lastActive: 'Apr 17',    msgsWeek: 11, avgMsgs: 10, trend:  -4 },
+  { initials: 'MB3',avatarBg: '#16a34a', name: 'Mahadevan B.',      gramPanchayat: 'Bilikere GP',            classification: 'Active', lastActive: 'Apr 17',    msgsWeek: 10, avgMsgs: 10, trend:  -3 },
+  { initials: 'SU', avatarBg: '#16a34a', name: 'Shruthi U.',        gramPanchayat: 'Kenchanahalli GP',       classification: 'Active', lastActive: 'Apr 16',    msgsWeek: 10, avgMsgs: 10, trend:  -4 },
+  { initials: 'TN', avatarBg: '#16a34a', name: 'Thippeswamy N.',    gramPanchayat: 'Antharasante GP',        classification: 'Active', lastActive: 'Apr 16',    msgsWeek: 10, avgMsgs:  9, trend:  -3 },
+  { initials: 'VN', avatarBg: '#16a34a', name: 'Vinayaka N.',       gramPanchayat: 'Yeslur GP',              classification: 'Active', lastActive: 'Apr 16',    msgsWeek: 10, avgMsgs:  9, trend:  -5 },
+  { initials: 'GK', avatarBg: '#16a34a', name: 'Gururaj K.',        gramPanchayat: 'Bachahalli GP',          classification: 'Active', lastActive: 'Apr 16',    msgsWeek: 10, avgMsgs:  9, trend:  -4 },
+  { initials: 'RD', avatarBg: '#16a34a', name: 'Rohini D.',         gramPanchayat: 'Nagavalli GP',           classification: 'Active', lastActive: 'Apr 15',    msgsWeek: 10, avgMsgs:  9, trend:  -5 },
+  { initials: 'JS', avatarBg: '#16a34a', name: 'Jayamma S.',        gramPanchayat: 'H.D. Kote GP',          classification: 'Active', lastActive: 'Apr 15',    msgsWeek: 10, avgMsgs:  9, trend:  -4 },
+  { initials: 'KB', avatarBg: '#16a34a', name: 'Krishna Babu',      gramPanchayat: 'Kavalande GP',           classification: 'Active', lastActive: 'Apr 15',    msgsWeek: 10, avgMsgs:  9, trend:  -3 },
+  { initials: 'SC', avatarBg: '#16a34a', name: 'Sowmya C.',         gramPanchayat: 'Koppa GP',               classification: 'Active', lastActive: 'Apr 15',    msgsWeek: 10, avgMsgs:  9, trend:  -5 },
+  { initials: 'PK', avatarBg: '#16a34a', name: 'Parvathi K.',       gramPanchayat: 'Bettadapura GP',         classification: 'Active', lastActive: 'Apr 14',    msgsWeek: 10, avgMsgs:  9, trend:  -6 },
+  { initials: 'DN', avatarBg: '#16a34a', name: 'Dinesh N.',         gramPanchayat: 'Hullahalli GP',          classification: 'Active', lastActive: 'Apr 14',    msgsWeek: 10, avgMsgs:  9, trend:  -5 },
+  { initials: 'LR', avatarBg: '#16a34a', name: 'Lalitha Rani',      gramPanchayat: 'Narasimharajapura GP',   classification: 'Active', lastActive: 'Apr 14',    msgsWeek: 10, avgMsgs:  9, trend:  -6 },
+  { initials: 'BM', avatarBg: '#16a34a', name: 'Basamma M.',        gramPanchayat: 'T. Narasipura GP',       classification: 'Active', lastActive: 'Apr 14',    msgsWeek: 10, avgMsgs:  9, trend:  -4 },
+  { initials: 'RW', avatarBg: '#16a34a', name: 'Rangaswamy S.',     gramPanchayat: 'Bannur GP',              classification: 'Active', lastActive: 'Apr 13',    msgsWeek: 10, avgMsgs:  9, trend:  -7 },
+  { initials: 'UK', avatarBg: '#16a34a', name: 'Usha K.',           gramPanchayat: 'K.R. Nagar GP',          classification: 'Active', lastActive: 'Apr 13',    msgsWeek: 10, avgMsgs:  9, trend:  -5 },
+  // ── Silent (25) ─────────────────────────────────────────────────────────
+  { initials: 'SK', avatarBg: '#9ca3af', name: 'Shobha K.',         gramPanchayat: 'Piriyapatna GP',         classification: 'Silent', lastActive: 'Apr 12',    msgsWeek:  4, avgMsgs:  5, trend: -18 },
+  { initials: 'GM', avatarBg: '#9ca3af', name: 'Geetha M.',         gramPanchayat: 'Saragur GP',             classification: 'Silent', lastActive: 'Apr 10',    msgsWeek:  3, avgMsgs:  4, trend: -15 },
+  { initials: 'MK', avatarBg: '#9ca3af', name: 'Muniraju K.',       gramPanchayat: 'Mysuru GP',              classification: 'Silent', lastActive: 'Apr 8',     msgsWeek:  3, avgMsgs:  4, trend: -12 },
+  { initials: 'RH', avatarBg: '#9ca3af', name: 'Roopa H.',          gramPanchayat: 'Antharasante GP',        classification: 'Silent', lastActive: 'Apr 7',     msgsWeek:  2, avgMsgs:  3, trend: -20 },
+  { initials: 'CP', avatarBg: '#9ca3af', name: 'Channappa',         gramPanchayat: 'Kenchanahalli GP',       classification: 'Silent', lastActive: 'Apr 6',     msgsWeek:  2, avgMsgs:  3, trend: -22 },
+  { initials: 'VL', avatarBg: '#9ca3af', name: 'Vimala L.',         gramPanchayat: 'Hunsur GP',              classification: 'Silent', lastActive: 'Apr 5',     msgsWeek:  2, avgMsgs:  3, trend: -18 },
+  { initials: 'SB', avatarBg: '#9ca3af', name: 'Siddappa B.',       gramPanchayat: 'Bilikere GP',            classification: 'Silent', lastActive: 'Apr 4',     msgsWeek:  1, avgMsgs:  2, trend: -25 },
+  { initials: 'NM', avatarBg: '#9ca3af', name: 'Nalini M.',         gramPanchayat: 'Yeslur GP',              classification: 'Silent', lastActive: 'Apr 3',     msgsWeek:  1, avgMsgs:  2, trend: -30 },
+  { initials: 'TS', avatarBg: '#9ca3af', name: 'Thimmappa S.',      gramPanchayat: 'Bachahalli GP',          classification: 'Silent', lastActive: 'Apr 1',     msgsWeek:  1, avgMsgs:  2, trend: -28 },
+  { initials: 'KN', avatarBg: '#9ca3af', name: 'Komala N.',         gramPanchayat: 'Nagavalli GP',           classification: 'Silent', lastActive: 'Mar 30',    msgsWeek:  1, avgMsgs:  2, trend: -25 },
+  { initials: 'GL', avatarBg: '#9ca3af', name: 'Govinda L.',        gramPanchayat: 'Kavalande GP',           classification: 'Silent', lastActive: 'Mar 28',    msgsWeek:  1, avgMsgs:  2, trend: -22 },
+  { initials: 'RG', avatarBg: '#9ca3af', name: 'Radha G.',          gramPanchayat: 'Nanjangud GP',           classification: 'Silent', lastActive: 'Mar 25',    msgsWeek:  1, avgMsgs:  2, trend: -30 },
+  { initials: 'BN', avatarBg: '#9ca3af', name: 'Basavanna N.',      gramPanchayat: 'H.D. Kote GP',          classification: 'Silent', lastActive: 'Mar 22',    msgsWeek:  0, avgMsgs:  1, trend: -35 },
+  { initials: 'ML', avatarBg: '#9ca3af', name: 'Mahadevi L.',       gramPanchayat: 'T. Narasipura GP',       classification: 'Silent', lastActive: 'Mar 20',    msgsWeek:  0, avgMsgs:  1, trend: -40 },
+  { initials: 'SL', avatarBg: '#9ca3af', name: 'Sunitha L.',        gramPanchayat: 'Koppa GP',               classification: 'Silent', lastActive: 'Mar 18',    msgsWeek:  0, avgMsgs:  1, trend: -35 },
+  { initials: 'KS', avatarBg: '#9ca3af', name: 'Kempamma S.',       gramPanchayat: 'Bettadapura GP',         classification: 'Silent', lastActive: 'Mar 15',    msgsWeek:  0, avgMsgs:  1, trend: -45 },
+  { initials: 'HN', avatarBg: '#9ca3af', name: 'Honnamma N.',       gramPanchayat: 'Hullahalli GP',          classification: 'Silent', lastActive: 'Mar 12',    msgsWeek:  0, avgMsgs:  1, trend: -38 },
+  { initials: 'MS', avatarBg: '#9ca3af', name: 'Malathi S.',        gramPanchayat: 'Piriyapatna GP',         classification: 'Silent', lastActive: 'Mar 10',    msgsWeek:  0, avgMsgs:  1, trend: -42 },
+  { initials: 'LG', avatarBg: '#9ca3af', name: 'Lalitha G.',        gramPanchayat: 'Narasimharajapura GP',   classification: 'Silent', lastActive: 'Mar 8',     msgsWeek:  0, avgMsgs:  1, trend: -40 },
+  { initials: 'PB', avatarBg: '#9ca3af', name: 'Puttamma B.',       gramPanchayat: 'K.R. Nagar GP',          classification: 'Silent', lastActive: 'Mar 5',     msgsWeek:  0, avgMsgs:  0, trend: -50 },
+  { initials: 'MG', avatarBg: '#9ca3af', name: 'Mariyamma G.',      gramPanchayat: 'Saragur GP',             classification: 'Silent', lastActive: 'Mar 3',     msgsWeek:  0, avgMsgs:  0, trend: -48 },
+  { initials: 'GS2',avatarBg: '#9ca3af', name: 'Gangamma S.',       gramPanchayat: 'Bannur GP',              classification: 'Silent', lastActive: 'Feb 28',    msgsWeek:  0, avgMsgs:  0, trend: -52 },
+  { initials: 'BS', avatarBg: '#9ca3af', name: 'Bhagamma S.',       gramPanchayat: 'Mysuru GP',              classification: 'Silent', lastActive: 'Feb 20',    msgsWeek:  0, avgMsgs:  0, trend: -55 },
+  { initials: 'KL', avatarBg: '#9ca3af', name: 'Kamakshi L.',       gramPanchayat: 'Antharasante GP',        classification: 'Silent', lastActive: 'Feb 10',    msgsWeek:  0, avgMsgs:  0, trend: -60 },
+  { initials: 'DS', avatarBg: '#9ca3af', name: 'Devamma S.',        gramPanchayat: 'Kenchanahalli GP',       classification: 'Silent', lastActive: 'Jan 30',    msgsWeek:  0, avgMsgs:  0, trend: -65 },
+]
+
+function classificationBg(c: Classification): string {
+  if (c === 'Power User') return '#d4e7cf'
+  if (c === 'Active')     return '#f9e9cc'
+  return '#fff1f2'
+}
+function classificationColor(c: Classification): string {
+  if (c === 'Power User') return '#075e54'
+  if (c === 'Active')     return '#b77224'
+  return '#b7131a'
+}
+</script>
+
+<template>
+  <div class="al-root">
+
+    <!-- Accessibility Bar -->
+    <div class="al-access-bar">
+      <div class="al-access-bar__left">
+        <span class="al-access-bar__flag">🇮🇳</span>
+        <div class="al-access-bar__gov">
+          <a href="https://www.india.gov.in/" target="_blank" class="al-access-bar__gov-link">Government of India</a>
+          <span class="material-icons al-access-bar__ext-icon">open_in_new</span>
+        </div>
+      </div>
+      <div class="al-access-bar__right">
+        <span class="al-access-bar__skip">Skip to Main Content</span>
+        <span class="al-access-bar__sep"></span>
+        <div class="al-access-bar__font-size">
+          <span class="al-access-bar__font-sm">A-</span>
+          <span class="al-access-bar__font-md">A</span>
+          <span class="al-access-bar__font-lg">A+</span>
+        </div>
+        <span class="al-access-bar__sep"></span>
+        <span class="al-access-bar__theme">🎨</span>
+        <span class="al-access-bar__sep"></span>
+        <div class="al-access-bar__more">
+          <span>♿</span>
+          <span class="al-access-bar__more-text">More</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <div class="al-header">
+      <div class="al-header__logo">
+        <div class="al-header__logo-icon">W</div>
+        <div class="al-header__logo-text">
+          <span class="al-header__logo-title">Arivu Mitra</span>
+          <span class="al-header__logo-sub">Admin Dashboard</span>
+        </div>
+      </div>
+      <nav class="al-header__nav">
+        <span class="al-header__nav-link">Home</span>
+        <span class="al-header__nav-link">Settings</span>
+        <span class="al-header__nav-link">Contact</span>
+        <span class="al-header__nav-link">Help</span>
+      </nav>
+      <div class="al-spacer"></div>
+      <div class="al-header__admin">
+        <span class="al-header__admin-label">State Admin&nbsp;&nbsp;•&nbsp;&nbsp;Karnataka</span>
+        <div class="al-header__avatar">SA</div>
+      </div>
+    </div>
+
+    <!-- Body -->
+    <div class="al-body">
+
+      <!-- Sidebar -->
+      <aside class="al-sidebar" :class="{ 'al-sidebar--collapsed': isSidebarCollapsed }">
+        <div class="al-sidebar__header">
+          <span v-if="!isSidebarCollapsed" class="al-sidebar__header-title">Menu</span>
+          <button class="al-sidebar__toggle" @click="isSidebarCollapsed = !isSidebarCollapsed">
+            {{ isSidebarCollapsed ? '›' : '‹' }}
+          </button>
+        </div>
+        <RouterLink to="/arivu" class="al-sidebar__item" style="text-decoration:none;">
+          <span class="material-icons al-sidebar__ov-icon">grid_view</span>
+          <span v-if="!isSidebarCollapsed" class="al-sidebar__label al-sidebar__label--dark">Overview</span>
+        </RouterLink>
+        <div v-for="item in navItems" :key="item.label" class="al-sidebar__item al-sidebar__item--border">
+          <span class="al-sidebar__emoji">{{ item.icon }}</span>
+          <span v-if="!isSidebarCollapsed" class="al-sidebar__label">{{ item.label }}</span>
+          <span v-if="item.hasDot && !isSidebarCollapsed" class="al-sidebar__dot"></span>
+        </div>
+      </aside>
+
+      <!-- Main -->
+      <main class="al-main">
+
+        <!-- Page header -->
+        <div class="al-title-block">
+          <div class="al-title-row">
+            <div class="al-title-row__left">
+              <div class="al-breadcrumb">
+                <RouterLink to="/arivu" class="al-breadcrumb__link">Karnataka</RouterLink>
+                <span class="al-breadcrumb__sep">›</span>
+                <span class="al-breadcrumb__current">Active Librarians</span>
+              </div>
+
+              <!-- Drill-down dropdowns -->
+              <div class="al-filters">
+                <div class="al-filter">
+                  <span class="al-filter__label">State</span>
+                  <div class="al-select-wrap">
+                    <select class="al-select" @change="onStateChange">
+                      <option value="">All States</option>
+                      <option v-for="opt in stateOptions" :key="opt" :value="opt">{{ opt }}</option>
+                    </select>
+                    <span class="material-icons al-select-icon">expand_more</span>
+                  </div>
+                </div>
+                <div class="al-filter">
+                  <span class="al-filter__label">District</span>
+                  <div class="al-select-wrap">
+                    <select class="al-select" @change="onDistrictChange">
+                      <option value="">All Districts</option>
+                      <option v-for="opt in districtOptions" :key="opt" :value="opt">{{ opt }} (Dummy)</option>
+                    </select>
+                    <span class="material-icons al-select-icon">expand_more</span>
+                  </div>
+                </div>
+                <div class="al-filter">
+                  <span class="al-filter__label">Taluk</span>
+                  <div class="al-select-wrap">
+                    <select class="al-select" @change="onTalukChange">
+                      <option value="">All Taluks</option>
+                      <option v-for="opt in talukOptions" :key="opt" :value="opt">{{ opt }} (Dummy)</option>
+                    </select>
+                    <span class="material-icons al-select-icon">expand_more</span>
+                  </div>
+                </div>
+              </div>
+
+              <span class="al-title-row__heading">Active Librarians</span>
+            </div>
+            <div class="al-spacer"></div>
+            <div class="al-health-badge">
+              <span class="al-health-badge__dot"></span>
+              <span class="al-health-badge__label">Pilot Programme</span>
+            </div>
+            <div class="al-month-chip">
+              <span class="al-month-chip__label">April 2026</span>
+              <span class="material-icons al-month-chip__icon">expand_more</span>
+            </div>
+          </div>
+
+          <!-- Stats bar -->
+          <div class="al-stats-bar">
+            <div class="al-stat al-stat--border">
+              <span class="al-stat__value al-stat__value--dark">90</span>
+              <span class="al-stat__label">Total Enrolled</span>
+              <span class="al-stat__sub">librarians</span>
+            </div>
+            <div class="al-stat al-stat--border">
+              <span class="al-stat__value al-stat__value--teal">65</span>
+              <span class="al-stat__label">Active</span>
+              <span class="al-stat__sub">72% this month</span>
+            </div>
+            <div class="al-stat al-stat--border">
+              <span class="al-stat__value al-stat__value--green">72 %</span>
+              <span class="al-stat__label">Active Usage</span>
+            </div>
+            <div class="al-stat al-stat--border">
+              <span class="al-stat__value al-stat__value--dark">25</span>
+              <span class="al-stat__label">Silent Users</span>
+              <span class="al-stat__sub">28% no activity</span>
+            </div>
+            <div class="al-stat al-stat--border">
+              <span class="al-stat__value al-stat__value--red">28 %</span>
+              <span class="al-stat__label">Inactive Rate</span>
+            </div>
+            <div class="al-stat al-stat--border">
+              <span class="al-stat__value al-stat__value--dark">18</span>
+              <span class="al-stat__label">Avg Msgs/Week</span>
+              <span class="al-stat__sub">per librarian</span>
+            </div>
+            <div class="al-stat">
+              <span class="al-stat__value al-stat__value--teal">12</span>
+              <span class="al-stat__label">Power Users</span>
+              <span class="al-stat__sub">top tier</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Activity Over Time -->
+        <ActivityOverTime context="All Librarians" :trendPct="5" :trendUp="true" />
+
+        <!-- Librarians table -->
+        <div class="al-table-card">
+          <div class="al-table-card__header">
+            <div class="al-table-card__titles">
+              <span class="al-table-card__title">All Librarians</span>
+              <span class="al-table-card__sub">Pilot cohort — 90 enrolled librarians</span>
+            </div>
+            <div class="al-spacer"></div>
+            <span class="al-table-card__hint">Click any row to view profile →</span>
+          </div>
+
+          <table class="al-table">
+            <thead>
+              <tr class="al-table__head-row">
+                <th class="al-table__th al-table__th--name">Name</th>
+                <th class="al-table__th">Gram Panchayat</th>
+                <th class="al-table__th">Classification</th>
+                <th class="al-table__th">Last active</th>
+                <th class="al-table__th al-table__th--num">Msgs / week</th>
+                <th class="al-table__th al-table__th--num">Avg msgs/wk</th>
+                <th class="al-table__th al-table__th--num">Trend</th>
+                <th class="al-table__th">More Details</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="lib in librarians"
+                :key="lib.name"
+                class="al-table__row"
+                :class="{ 'al-table__row--selected': selectedLibrarian === lib.name }"
+                @click="selectedLibrarian = lib.name"
+              >
+                <td class="al-table__td al-table__td--name">
+                  <div class="al-avatar" :style="{ background: lib.avatarBg }">{{ lib.initials }}</div>
+                  <span class="al-lib-name">{{ lib.name }}</span>
+                </td>
+                <td class="al-table__td al-table__td--gp">{{ lib.gramPanchayat }}</td>
+                <td class="al-table__td">
+                  <span
+                    class="al-badge"
+                    :style="{
+                      background: classificationBg(lib.classification),
+                      color: classificationColor(lib.classification),
+                    }"
+                  >{{ lib.classification }}</span>
+                </td>
+                <td class="al-table__td al-table__td--muted">{{ lib.lastActive }}</td>
+                <td class="al-table__td al-table__td--num">{{ lib.msgsWeek }}</td>
+                <td class="al-table__td al-table__td--num">{{ lib.avgMsgs }}</td>
+                <td class="al-table__td al-table__td--num">
+                  <span :class="lib.trend >= 0 ? 'al-trend al-trend--up' : 'al-trend al-trend--down'">
+                    {{ lib.trend >= 0 ? '↑' : '↓' }} {{ lib.trend > 0 ? '+' : '' }}{{ lib.trend }}%
+                  </span>
+                </td>
+                <td class="al-table__td" @click.stop>
+                  <MoreDetailsLink :to="{ name: 'arivu-librarian', params: { name: lib.name } }" />
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="al-table-card__footer">
+            Showing all {{ librarians.length }} librarians in the pilot cohort
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+</template>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap');
+
+*::-webkit-scrollbar        { width: 6px; }
+*::-webkit-scrollbar-track  { background: rgba(255,255,255,0.8); border-radius: 50px; }
+*::-webkit-scrollbar-thumb  { background: #075e54; border-radius: 50px; }
+*::-webkit-scrollbar-thumb:hover { background: #054d45; }
+</style>
+
+<style scoped>
+.al-root {
+  display: flex; flex-direction: column; height: 100vh; overflow: hidden;
+  background: #ece5dd; font-family: 'Noto Sans', sans-serif;
+}
+.al-spacer { flex: 1 0 0; min-width: 0; }
+
+/* ── Accessibility Bar ────────────────────────────────────────────── */
+.al-access-bar {
+  background: #075e54; display: flex; align-items: center;
+  justify-content: space-between; padding: 0 24px; height: 41px; flex-shrink: 0;
+}
+.al-access-bar__left  { display: flex; align-items: center; gap: 12px; }
+.al-access-bar__flag  { font-size: 18px; }
+.al-access-bar__gov   { display: flex; align-items: center; gap: 4px; }
+.al-access-bar__gov-link { color: white; font-size: 14px; font-weight: 500; text-decoration: none; }
+.al-access-bar__gov-link:hover { text-decoration: underline; }
+.al-access-bar__ext-icon { font-size: 12px; line-height: 1; color: white; opacity: 0.7; }
+.al-access-bar__right { display: flex; align-items: center; gap: 24px; }
+.al-access-bar__skip  { color: white; font-size: 14px; font-weight: 500; }
+.al-access-bar__sep   { width: 1px; height: 20px; background: rgba(255,255,255,0.3); }
+.al-access-bar__font-size { display: flex; align-items: center; gap: 8px; color: white; }
+.al-access-bar__font-sm { font-size: 12px; opacity: 0.6; }
+.al-access-bar__font-md { font-size: 14px; }
+.al-access-bar__font-lg { font-size: 16px; }
+.al-access-bar__theme { font-size: 16px; color: white; cursor: pointer; }
+.al-access-bar__more  { display: flex; align-items: center; gap: 8px; color: white; cursor: pointer; }
+.al-access-bar__more-text { font-size: 14px; font-weight: 500; }
+
+/* ── Header ──────────────────────────────────────────────────────── */
+.al-header {
+  background: white; border-bottom: 1px solid #e5e7eb;
+  display: flex; align-items: center; gap: 48px; padding: 12px 24px; flex-shrink: 0;
+}
+.al-header__logo      { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.al-header__logo-icon {
+  background: #25d366; width: 32px; height: 32px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-size: 14px; font-weight: 700;
+}
+.al-header__logo-text  { display: flex; flex-direction: column; gap: 1px; }
+.al-header__logo-title { color: #212121; font-size: 15px; font-weight: 600; }
+.al-header__logo-sub   { color: #757575; font-size: 14px; }
+.al-header__nav        { display: flex; align-items: center; gap: 28px; }
+.al-header__nav-link   { color: #757575; font-size: 14px; font-weight: 500; cursor: pointer; }
+.al-header__nav-link:hover { color: #212121; }
+.al-header__admin      { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.al-header__admin-label { color: #757575; font-size: 14px; white-space: pre; }
+.al-header__avatar {
+  background: #075e54; width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-size: 14px; font-weight: 700;
+}
+
+/* ── Body ─────────────────────────────────────────────────────────── */
+.al-body { display: flex; flex: 1 1 0; min-height: 0; overflow: hidden; }
+
+/* ── Sidebar ──────────────────────────────────────────────────────── */
+.al-sidebar {
+  background: white; border-right: 1px solid #e5e7eb; width: 240px;
+  flex-shrink: 0; display: flex; flex-direction: column; gap: 2px;
+  padding: 0 12px 16px; overflow-y: auto; height: 100%; transition: width 0.2s ease;
+}
+.al-sidebar--collapsed { width: 56px; padding: 0 6px 16px; }
+.al-sidebar__header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 4px; border-bottom: 1px solid #e5e7eb; margin-bottom: 4px; flex-shrink: 0;
+}
+.al-sidebar__header-title { color: #757575; font-size: 14px; font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase; }
+.al-sidebar__toggle { border: none; background: transparent; cursor: pointer; color: #757575; font-size: 18px; }
+.al-sidebar__toggle:hover { color: #212121; }
+.al-sidebar__item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; cursor: pointer; }
+.al-sidebar__item--border { border-bottom: 1px solid #c6c6c6; }
+.al-sidebar__item--border:hover { background: #f9fafb; }
+.al-sidebar__ov-icon { font-size: 18px; line-height: 1; flex-shrink: 0; color: black; }
+.al-sidebar__emoji   { font-size: 16px; width: 21px; text-align: center; flex-shrink: 0; }
+.al-sidebar__label   { color: #757575; font-size: 14px; flex: 1; }
+.al-sidebar__label--dark { color: #212121; font-weight: 500; }
+.al-sidebar__dot     { width: 6px; height: 6px; background: #b7131a; border-radius: 3px; }
+
+/* ── Main ─────────────────────────────────────────────────────────── */
+.al-main {
+  flex: 1 1 0; min-width: 0; background: #ece5dd; padding: 20px;
+  display: flex; flex-direction: column; gap: 16px; overflow-y: auto;
+}
+
+/* ── Title block ──────────────────────────────────────────────────── */
+.al-title-block { display: flex; flex-direction: column; flex-shrink: 0; }
+
+.al-title-row {
+  background: white; border-bottom: 1px solid #e5e7eb;
+  border-radius: 8px 8px 0 0;
+  display: flex; align-items: flex-end; gap: 10px; padding: 16px 20px 12px;
+}
+.al-title-row__left    { display: flex; flex-direction: column; gap: 8px; }
+.al-title-row__heading { color: #212121; font-size: 22px; font-weight: 700; }
+
+.al-breadcrumb         { display: flex; align-items: center; gap: 6px; }
+.al-breadcrumb__link   { color: #075e54; font-size: 14px; font-weight: 500; text-decoration: none; }
+.al-breadcrumb__link:hover { text-decoration: underline; }
+.al-breadcrumb__sep    { color: #9ca3af; font-size: 14px; }
+.al-breadcrumb__current { color: #212121; font-size: 14px; font-weight: 600; }
+
+/* Filters row */
+.al-filters {
+  display: flex; align-items: center; gap: 12px;
+}
+.al-filter {
+  display: flex; align-items: center; gap: 6px;
+}
+.al-filter__label {
+  color: #757575; font-size: 14px; font-weight: 500; white-space: nowrap;
+}
+.al-select-wrap {
+  position: relative; display: flex; align-items: center;
+  border: 1px solid #c6c6c6; border-radius: 8px; padding: 0 6px 0 10px;
+  cursor: pointer; background: white;
+}
+.al-select-wrap:hover { border-color: #075e54; }
+.al-select {
+  appearance: none; border: none; background: transparent; outline: none;
+  font-size: 14px; color: #212121; font-family: 'Noto Sans', sans-serif;
+  cursor: pointer; padding: 5px 20px 5px 0; min-width: 130px;
+}
+.al-select-icon {
+  position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+  font-size: 16px; color: #757575; pointer-events: none;
+}
+
+.al-health-badge {
+  display: flex; align-items: center; gap: 6px;
+  background: #f0fdf4; border: 1px solid #bbf7d0;
+  border-radius: 20px; padding: 4px 12px; flex-shrink: 0;
+}
+.al-health-badge__dot   { width: 8px; height: 8px; background: #16a34a; border-radius: 50%; flex-shrink: 0; }
+.al-health-badge__label { color: #16a34a; font-size: 14px; font-weight: 600; white-space: nowrap; }
+
+.al-month-chip {
+  display: flex; align-items: center; gap: 4px;
+  border: 1px solid #c6c6c6; border-radius: 8px; padding: 6px 8px 6px 12px; cursor: pointer; flex-shrink: 0;
+}
+.al-month-chip:hover { background: #f9fafb; }
+.al-month-chip__label { color: #212121; font-size: 14px; }
+.al-month-chip__icon  { font-size: 18px; line-height: 1; color: #212121; }
+
+/* Stats bar */
+.al-stats-bar {
+  background: white; border-radius: 0 0 8px 8px; display: flex;
+  box-shadow: 0 1px 3px 0 rgba(0,0,0,0.06);
+}
+.al-stat {
+  flex: 1 0 0; min-width: 0;
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 16px;
+}
+.al-stat--border { border-right: 1px solid #e5e7eb; }
+.al-stat__value          { font-size: 20px; font-weight: 700; line-height: 1; }
+.al-stat__value--dark    { color: #212121; }
+.al-stat__value--teal    { color: #075e54; }
+.al-stat__value--green   { color: #16a34a; }
+.al-stat__value--red     { color: #b7131a; }
+.al-stat__label { color: #757575; font-size: 14px; font-weight: 500; text-align: center; }
+.al-stat__sub   { color: #757575; font-size: 14px; text-align: center; }
+
+/* ── Table card ───────────────────────────────────────────────────── */
+.al-table-card {
+  background: white; border-radius: 10px;
+  box-shadow: 0 2px 6px 0 rgba(0,0,0,0.07);
+  display: flex; flex-direction: column; flex-shrink: 0; overflow: hidden;
+}
+.al-table-card__header {
+  border-bottom: 1px solid #e5e7eb;
+  display: flex; align-items: center; padding: 12px 16px; gap: 12px;
+}
+.al-table-card__titles { display: flex; flex-direction: column; gap: 2px; }
+.al-table-card__title  { color: #212121; font-size: 14px; font-weight: 700; }
+.al-table-card__sub    { color: #757575; font-size: 14px; }
+.al-table-card__hint   { color: #075e54; font-size: 14px; font-weight: 500; flex-shrink: 0; }
+
+.al-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.al-table__head-row { background: #f9fafb; }
+.al-table__th {
+  color: #757575; font-size: 14px; font-weight: 600; text-align: left;
+  padding: 8px 12px; border-bottom: 1px solid #e5e7eb; white-space: nowrap;
+}
+.al-table__th--name { width: 200px; }
+.al-table__th--num  { text-align: right; }
+
+.al-table__row {
+  border-bottom: 1px solid #e5e7eb; cursor: pointer; transition: background 0.1s;
+}
+.al-table__row:hover        { background: #f9fafb; }
+.al-table__row--selected    { background: #f0fdf4; border-left: 3px solid #075e54; }
+
+.al-table__td         { padding: 10px 12px; color: #212121; vertical-align: middle; }
+.al-table__td--name   { display: flex; align-items: center; gap: 8px; }
+.al-table__td--gp     { color: #757575; font-size: 14px; }
+.al-table__td--muted  { color: #757575; }
+.al-table__td--num    { text-align: right; }
+
+.al-avatar {
+  width: 30px; height: 30px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-size: 12px; font-weight: 700; flex-shrink: 0;
+}
+.al-lib-name { font-weight: 500; color: #212121; }
+
+.al-badge {
+  display: inline-block; padding: 2px 8px; border-radius: 4px;
+  font-size: 14px; font-weight: 600; white-space: nowrap;
+}
+
+.al-trend        { font-size: 14px; font-weight: 600; }
+.al-trend--up    { color: #16a34a; }
+.al-trend--down  { color: #b7131a; }
+
+.al-table-card__footer {
+  padding: 10px 16px; color: #757575; font-size: 14px;
+  border-top: 1px solid #e5e7eb; flex-shrink: 0;
+}
+</style>
