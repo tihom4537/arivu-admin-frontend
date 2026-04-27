@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
+import { storeToRefs } from 'pinia'
 import { useRoute, useRouter } from 'vue-router'
 import ActivityOverTime from '@/components/arivu/ActivityOverTime.vue'
 import MoreDetailsLink from '@/components/arivu/MoreDetailsLink.vue'
+import { useArivuUiStore } from '@/stores/arivu-ui'
 
 const route = useRoute()
 const router = useRouter()
@@ -10,7 +12,8 @@ const router = useRouter()
 const talukName    = computed(() => decodeURIComponent(route.params.name as string))
 const districtName = computed(() => (route.query.district as string) || 'District')
 
-const isSidebarCollapsed = ref(true)
+const arivuUi = useArivuUiStore()
+const { isSidebarCollapsed } = storeToRefs(arivuUi)
 
 const navItems = [
   { icon: '📅', label: 'Monthly Circulars',  hasDot: true  },
@@ -126,7 +129,7 @@ function goBack() { router.back() }
       <aside class="tv-sidebar" :class="{ 'tv-sidebar--collapsed': isSidebarCollapsed }">
         <div class="tv-sidebar__header">
           <span v-if="!isSidebarCollapsed" class="tv-sidebar__header-title">Menu</span>
-          <button class="tv-sidebar__toggle" @click="isSidebarCollapsed = !isSidebarCollapsed">
+          <button class="tv-sidebar__toggle" @click="arivuUi.toggleSidebar()">
             {{ isSidebarCollapsed ? '›' : '‹' }}
           </button>
         </div>
@@ -155,6 +158,7 @@ function goBack() { router.back() }
                 <span class="tv-breadcrumb__sep">›</span>
                 <span class="tv-breadcrumb__current">{{ talukName }}</span>
               </div>
+              <RouterLink to="/arivu/active-librarians" class="tv-general-link">View General</RouterLink>
               <span class="tv-title-row__heading">Active Librarians</span>
             </div>
             <div class="tv-spacer"></div>
@@ -384,6 +388,8 @@ function goBack() { router.back() }
   display: flex; align-items: center; gap: 10px; padding: 16px 20px 12px;
 }
 .tv-title-row__left    { display: flex; flex-direction: column; gap: 4px; }
+.tv-general-link { color: #075e54; font-size: 14px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.tv-general-link:hover { color: #054d45; }
 .tv-title-row__heading { color: #212121; font-size: 22px; font-weight: 700; }
 
 .tv-breadcrumb         { display: flex; align-items: center; gap: 6px; }

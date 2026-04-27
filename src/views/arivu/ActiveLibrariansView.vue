@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { storeToRefs } from 'pinia'
 import ActivityOverTime from '@/components/arivu/ActivityOverTime.vue'
 import MoreDetailsLink from '@/components/arivu/MoreDetailsLink.vue'
+import { useArivuUiStore } from '@/stores/arivu-ui'
 
-const router = useRouter()
-const isSidebarCollapsed = ref(true)
+const arivuUi = useArivuUiStore()
+const { isSidebarCollapsed } = storeToRefs(arivuUi)
 
 const navItems = [
   { icon: '📅', label: 'Monthly Circulars',    hasDot: true  },
@@ -18,30 +19,6 @@ const navItems = [
   { icon: '➡️', label: 'Nudges',              hasDot: false },
 ]
 
-const stateOptions   = ['Karnataka (Dummy)', 'Andhra Pradesh (Dummy)', 'Tamil Nadu (Dummy)']
-const districtOptions = ['Mysuru', 'Bengaluru Urban', 'Hassan', 'Udupi', 'Dakshina Kannada']
-const talukOptions    = ['Hunsur', 'H.D. Kote', 'Periyapatna', 'Nanjangud', 'T. Narasipura']
-
-function onStateChange(e: Event) {
-  const sel = e.target as HTMLSelectElement
-  if (sel.selectedIndex === 0) return
-  sel.selectedIndex = 0
-  router.push('/arivu/active-librarians/state')
-}
-function onDistrictChange(e: Event) {
-  const sel = e.target as HTMLSelectElement
-  if (sel.selectedIndex === 0) return
-  const val = districtOptions[sel.selectedIndex - 1]
-  sel.selectedIndex = 0
-  router.push(`/arivu/district/${encodeURIComponent(val)}`)
-}
-function onTalukChange(e: Event) {
-  const sel = e.target as HTMLSelectElement
-  if (sel.selectedIndex === 0) return
-  const val = talukOptions[sel.selectedIndex - 1]
-  sel.selectedIndex = 0
-  router.push(`/arivu/taluk/${encodeURIComponent(val)}`)
-}
 
 type Classification = 'Power User' | 'Active' | 'Silent'
 
@@ -226,7 +203,7 @@ function classificationColor(c: Classification): string {
       <aside class="al-sidebar" :class="{ 'al-sidebar--collapsed': isSidebarCollapsed }">
         <div class="al-sidebar__header">
           <span v-if="!isSidebarCollapsed" class="al-sidebar__header-title">Menu</span>
-          <button class="al-sidebar__toggle" @click="isSidebarCollapsed = !isSidebarCollapsed">
+          <button class="al-sidebar__toggle" @click="arivuUi.toggleSidebar()">
             {{ isSidebarCollapsed ? '›' : '‹' }}
           </button>
         </div>
@@ -254,39 +231,9 @@ function classificationColor(c: Classification): string {
                 <span class="al-breadcrumb__current">Active Librarians</span>
               </div>
 
-              <!-- Drill-down dropdowns -->
-              <div class="al-filters">
-                <div class="al-filter">
-                  <span class="al-filter__label">State</span>
-                  <div class="al-select-wrap">
-                    <select class="al-select" @change="onStateChange">
-                      <option value="">All States</option>
-                      <option v-for="opt in stateOptions" :key="opt" :value="opt">{{ opt }}</option>
-                    </select>
-                    <span class="material-icons al-select-icon">expand_more</span>
-                  </div>
-                </div>
-                <div class="al-filter">
-                  <span class="al-filter__label">District</span>
-                  <div class="al-select-wrap">
-                    <select class="al-select" @change="onDistrictChange">
-                      <option value="">All Districts</option>
-                      <option v-for="opt in districtOptions" :key="opt" :value="opt">{{ opt }} (Dummy)</option>
-                    </select>
-                    <span class="material-icons al-select-icon">expand_more</span>
-                  </div>
-                </div>
-                <div class="al-filter">
-                  <span class="al-filter__label">Taluk</span>
-                  <div class="al-select-wrap">
-                    <select class="al-select" @change="onTalukChange">
-                      <option value="">All Taluks</option>
-                      <option v-for="opt in talukOptions" :key="opt" :value="opt">{{ opt }} (Dummy)</option>
-                    </select>
-                    <span class="material-icons al-select-icon">expand_more</span>
-                  </div>
-                </div>
-              </div>
+              <RouterLink to="/arivu/active-librarians/state" class="al-drilldown-link">
+                View by State › District › Taluk
+              </RouterLink>
 
               <span class="al-title-row__heading">Active Librarians</span>
             </div>
@@ -525,31 +472,11 @@ function classificationColor(c: Classification): string {
 .al-breadcrumb__sep    { color: #9ca3af; font-size: 14px; }
 .al-breadcrumb__current { color: #212121; font-size: 14px; font-weight: 600; }
 
-/* Filters row */
-.al-filters {
-  display: flex; align-items: center; gap: 12px;
+.al-drilldown-link {
+  color: #075e54; font-size: 14px; font-weight: 500;
+  text-decoration: underline; text-underline-offset: 3px;
 }
-.al-filter {
-  display: flex; align-items: center; gap: 6px;
-}
-.al-filter__label {
-  color: #757575; font-size: 14px; font-weight: 500; white-space: nowrap;
-}
-.al-select-wrap {
-  position: relative; display: flex; align-items: center;
-  border: 1px solid #c6c6c6; border-radius: 8px; padding: 0 6px 0 10px;
-  cursor: pointer; background: white;
-}
-.al-select-wrap:hover { border-color: #075e54; }
-.al-select {
-  appearance: none; border: none; background: transparent; outline: none;
-  font-size: 14px; color: #212121; font-family: 'Noto Sans', sans-serif;
-  cursor: pointer; padding: 5px 20px 5px 0; min-width: 130px;
-}
-.al-select-icon {
-  position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
-  font-size: 16px; color: #757575; pointer-events: none;
-}
+.al-drilldown-link:hover { color: #054d45; }
 
 .al-health-badge {
   display: flex; align-items: center; gap: 6px;

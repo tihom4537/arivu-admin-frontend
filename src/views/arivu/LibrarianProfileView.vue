@@ -1,17 +1,20 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
+import { storeToRefs } from 'pinia'
 import { useRoute } from 'vue-router'
 import type { ChartDataset } from 'chart.js'
 import BarChart from '@/components/charts/BarChart.vue'
 import LineChart from '@/components/charts/LineChart.vue'
 import MoreDetailsLink from '@/components/arivu/MoreDetailsLink.vue'
+import { useArivuUiStore } from '@/stores/arivu-ui'
 
 const route = useRoute()
 const librarianName = computed(() => decodeURIComponent(route.params.name as string))
 const initials = computed(() =>
   librarianName.value.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()
 )
-const isSidebarCollapsed = ref(true)
+const arivuUi = useArivuUiStore()
+const { isSidebarCollapsed } = storeToRefs(arivuUi)
 
 type Period = 'this-week' | 'last-week' | '1-month' | '3-months' | '1-year' | 'custom'
 const selectedPeriod = ref<Period>('1-month')
@@ -153,7 +156,7 @@ const navItems = [
 
       <!-- Sidebar -->
       <aside class="lp-sidebar" :class="{ 'lp-sidebar--collapsed': isSidebarCollapsed }">
-        <button class="lp-sidebar__hamburger" @click="isSidebarCollapsed = !isSidebarCollapsed">
+        <button class="lp-sidebar__hamburger" @click="arivuUi.toggleSidebar()">
           <span class="lp-sidebar__bar"></span>
           <span class="lp-sidebar__bar"></span>
           <span class="lp-sidebar__bar"></span>

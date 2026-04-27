@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
+import { storeToRefs } from 'pinia'
 import { useRoute, useRouter } from 'vue-router'
 import TalukCard from '@/components/arivu/TalukCard.vue'
 import ActivityOverTime from '@/components/arivu/ActivityOverTime.vue'
+import { useArivuUiStore } from '@/stores/arivu-ui'
 
 const route = useRoute()
 const router = useRouter()
@@ -10,7 +12,8 @@ const router = useRouter()
 const districtName = computed(() => decodeURIComponent(route.params.name as string))
 
 const activeMetricTab = ref<'power' | 'silent'>('power')
-const isSidebarCollapsed = ref(true)
+const arivuUi = useArivuUiStore()
+const { isSidebarCollapsed } = storeToRefs(arivuUi)
 
 const navItems = [
   { icon: '📅', label: 'Monthly Circulars', hasDot: true },
@@ -45,6 +48,32 @@ const bottomLibrarians = [
   { rank: 19, name: 'Ravi P.',      taluk: 'Mangaluru',      msgs: 53 },
   { rank: 20, name: 'Priya D.',     taluk: 'Belagavi',       msgs: 55 },
 ]
+
+const topLibrarians = [
+  { rank: 1,  name: 'Meena Sharma',  taluk: 'Mysuru',           msgs: 847 },
+  { rank: 2,  name: 'Rajesh Kumar',  taluk: 'Nanjangud',        msgs: 623 },
+  { rank: 3,  name: 'Priya Devi',    taluk: 'Periyapatna',      msgs: 589 },
+  { rank: 4,  name: 'Anand Nair',    taluk: 'Hunsur',           msgs: 512 },
+  { rank: 5,  name: 'Lakshmi B.',    taluk: 'Mysuru',           msgs: 487 },
+  { rank: 6,  name: 'Suresh Patil',  taluk: 'Nanjangud',        msgs: 453 },
+  { rank: 7,  name: 'Kavitha R.',    taluk: 'Heggadadevankote', msgs: 421 },
+  { rank: 8,  name: 'Mohan Das',     taluk: 'Mysuru',           msgs: 398 },
+  { rank: 9,  name: 'Deepa Hegde',   taluk: 'Hunsur',           msgs: 367 },
+  { rank: 10, name: 'Ramesh G.',     taluk: 'Periyapatna',      msgs: 342 },
+  { rank: 11, name: 'Sunita Rao',    taluk: 'Mysuru',           msgs: 318 },
+  { rank: 12, name: 'Vijay K.',      taluk: 'Nanjangud',        msgs: 295 },
+  { rank: 13, name: 'Karthik M.',    taluk: 'Heggadadevankote', msgs: 271 },
+  { rank: 14, name: 'Anitha S.',     taluk: 'Mysuru',           msgs: 248 },
+  { rank: 15, name: 'Ravi Naik',     taluk: 'Hunsur',           msgs: 225 },
+  { rank: 16, name: 'Suma Gowda',    taluk: 'Periyapatna',      msgs: 204 },
+  { rank: 17, name: 'Harish P.',     taluk: 'T. Narasipura',    msgs: 187 },
+  { rank: 18, name: 'Nirmala T.',    taluk: 'Nanjangud',        msgs: 169 },
+  { rank: 19, name: 'Basavraj K.',   taluk: 'Mysuru',           msgs: 152 },
+  { rank: 20, name: 'Manjula D.',    taluk: 'Heggadadevankote', msgs: 138 },
+]
+
+const displayedUsers = computed(() => activeMetricTab.value === 'power' ? topLibrarians : bottomLibrarians)
+const listLabel = computed(() => activeMetricTab.value === 'power' ? 'TOP 20' : 'BOTTOM 20')
 
 const taluks = [
   { name: 'Mysuru',           status: 'healthy'  as const, pct: 88, active: 158, total: 180, avgMsgs: 62, trend: 14  },
@@ -121,7 +150,7 @@ function goToTaluk(name: string) {
       <aside class="dv-sidebar" :class="{ 'dv-sidebar--collapsed': isSidebarCollapsed }">
         <div class="dv-sidebar__header">
           <span v-if="!isSidebarCollapsed" class="dv-sidebar__header-title">Menu</span>
-          <button class="dv-sidebar__toggle" :title="isSidebarCollapsed ? 'Expand' : 'Collapse'" @click="isSidebarCollapsed = !isSidebarCollapsed">
+          <button class="dv-sidebar__toggle" :title="isSidebarCollapsed ? 'Expand' : 'Collapse'" @click="arivuUi.toggleSidebar()">
             {{ isSidebarCollapsed ? '›' : '‹' }}
           </button>
         </div>
@@ -154,6 +183,7 @@ function goToTaluk(name: string) {
                 <span class="dv-breadcrumb__sep">&rsaquo;</span>
                 <span class="dv-breadcrumb__district">{{ districtName }}</span>
               </div>
+              <RouterLink to="/arivu/active-librarians" class="dv-general-link">View General</RouterLink>
               <span class="dv-title-row__heading">Active Librarians</span>
             </div>
             <div class="dv-spacer"></div>
@@ -212,7 +242,6 @@ function goToTaluk(name: string) {
           <div class="dv-filter-panel">
             <div class="dv-filter-panel__header">
               <span class="dv-filter-panel__title">Librarians</span>
-              <button class="dv-filter-panel__collapse" title="Collapse panel">‹</button>
             </div>
             <div class="dv-filter-panel__toggle-row">
               <div class="dv-toggle">
@@ -228,21 +257,25 @@ function goToTaluk(name: string) {
                 >Silent Users</button>
               </div>
             </div>
-            <div class="dv-filter-panel__bottom-label">BOTTOM 20</div>
             <div
-              v-for="(user, idx) in bottomLibrarians"
-              :key="user.rank"
-              class="dv-filter-row"
-              :class="idx < bottomLibrarians.length - 1 ? 'dv-filter-row--border' : ''"
-            >
-              <div class="dv-filter-row__rank">{{ user.rank }}</div>
-              <div class="dv-filter-row__info">
-                <span class="dv-filter-row__name">{{ user.name }}</span>
-                <span class="dv-filter-row__taluk">{{ user.taluk }}</span>
+              class="dv-filter-panel__list-label"
+              :class="activeMetricTab === 'power' ? 'dv-filter-panel__list-label--top' : 'dv-filter-panel__list-label--bottom'"
+            >{{ listLabel }}</div>
+            <div class="dv-filter-panel__list">
+              <div
+                v-for="(user, idx) in displayedUsers"
+                :key="user.rank"
+                class="dv-filter-row"
+                :class="idx < displayedUsers.length - 1 ? 'dv-filter-row--border' : ''"
+              >
+                <div class="dv-filter-row__rank" :class="activeMetricTab === 'power' ? 'dv-filter-row__rank--top' : 'dv-filter-row__rank--bottom'">{{ user.rank }}</div>
+                <div class="dv-filter-row__info">
+                  <span class="dv-filter-row__name" @click="router.push({ name: 'arivu-librarian', params: { name: user.name } })">{{ user.name }}</span>
+                  <span class="dv-filter-row__taluk">{{ user.taluk }}</span>
+                </div>
+                <div class="dv-filter-row__msgs" :class="activeMetricTab === 'power' ? 'dv-filter-row__msgs--top' : 'dv-filter-row__msgs--bottom'">{{ user.msgs }}</div>
               </div>
-              <div class="dv-filter-row__msgs">{{ user.msgs }}</div>
             </div>
-            <div class="dv-filter-panel__divider"></div>
           </div>
 
           <!-- Right column -->
@@ -397,10 +430,17 @@ function goToTaluk(name: string) {
 }
 .dv-sidebar__header-title { color: #757575; font-size: 14px; font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase; }
 .dv-sidebar__toggle {
-  border: none; background: transparent; cursor: pointer;
-  color: #757575; font-size: 18px; line-height: 1; padding: 0 2px; flex-shrink: 0;
+  border: 1px solid #e5e7eb;
+  background: #f3f4f6;
+  border-radius: 6px;
+  cursor: pointer;
+  color: #424242;
+  font-size: 20px;
+  line-height: 1;
+  padding: 4px 9px;
+  flex-shrink: 0;
 }
-.dv-sidebar__toggle:hover { color: #212121; }
+.dv-sidebar__toggle:hover { background: #e5e7eb; color: #075e54; border-color: #c6c6c6; }
 
 .dv-sidebar__item {
   display: flex; align-items: center; gap: 10px;
@@ -448,6 +488,8 @@ function goToTaluk(name: string) {
 .dv-breadcrumb__sep      { color: #9ca3af; font-size: 14px; }
 .dv-breadcrumb__district { color: #212121; font-size: 14px; font-weight: 600; }
 
+.dv-general-link { color: #075e54; font-size: 14px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.dv-general-link:hover { color: #054d45; }
 .dv-title-row__heading { color: #212121; font-size: 22px; font-weight: 700; }
 
 .dv-title-row__actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
@@ -505,7 +547,7 @@ function goToTaluk(name: string) {
 .dv-stat__sub--teal { color: #075e54; font-weight: 600; }
 
 /* ── Lower section ───────────────────────────────────────────────────── */
-.dv-lower { display: flex; gap: 16px; flex: 1 1 0; min-height: 0; }
+.dv-lower { display: flex; gap: 16px; flex-shrink: 0; }
 
 /* ── Filter panel ────────────────────────────────────────────────────── */
 .dv-filter-panel {
@@ -515,8 +557,7 @@ function goToTaluk(name: string) {
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  padding-bottom: 16px;
-  overflow-y: auto;
+  overflow: hidden;
 }
 .dv-filter-panel__header {
   border-bottom: 1px solid #e5e7eb;
@@ -525,24 +566,24 @@ function goToTaluk(name: string) {
   flex-shrink: 0;
 }
 .dv-filter-panel__title    { flex: 1; color: #212121; font-size: 14px; font-weight: 700; }
-.dv-filter-panel__collapse {
-  border: none; background: transparent; cursor: pointer;
-  color: #757575; font-size: 18px; line-height: 1; padding: 0 4px;
-}
-.dv-filter-panel__collapse:hover { color: #212121; }
 
 .dv-filter-panel__toggle-row {
   border-bottom: 1px solid #e5e7eb;
   padding: 12px 8px 12px 12px;
   flex-shrink: 0;
 }
-.dv-filter-panel__bottom-label {
-  color: #b7131a;
+.dv-filter-panel__list-label {
   font-size: 14px; font-weight: 700; letter-spacing: 1px;
   padding: 8px 12px 4px;
   flex-shrink: 0;
 }
-.dv-filter-panel__divider { height: 1px; background: #e5e7eb; margin-top: auto; flex-shrink: 0; }
+.dv-filter-panel__list-label--top    { color: #16a34a; }
+.dv-filter-panel__list-label--bottom { color: #b7131a; }
+.dv-filter-panel__list {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+}
 
 /* Toggle */
 .dv-toggle { display: flex; background: #f3f4f6; border-radius: 20px; padding: 2px; flex: 1; }
@@ -562,23 +603,30 @@ function goToTaluk(name: string) {
 .dv-filter-row--border { border-bottom: 1px solid #e5e7eb; }
 
 .dv-filter-row__rank {
-  background: #fef2f2; color: #b7131a;
   font-size: 14px; font-weight: 700;
   padding: 2px 6px; border-radius: 3px; flex-shrink: 0;
 }
+.dv-filter-row__rank--top    { background: #f0fdf4; color: #16a34a; }
+.dv-filter-row__rank--bottom { background: #fef2f2; color: #b7131a; }
 .dv-filter-row__info { display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0; }
-.dv-filter-row__name  { color: #212121; font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dv-filter-row__name {
+  color: #212121; font-size: 14px; font-weight: 500;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  cursor: pointer;
+}
+.dv-filter-row__name:hover { color: #075e54; text-decoration: underline; text-underline-offset: 2px; }
 .dv-filter-row__taluk { color: #757575; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dv-filter-row__msgs {
-  background: #fef2f2; color: #b7131a;
   font-size: 14px; font-weight: 700;
   padding: 2px 6px; border-radius: 4px; flex-shrink: 0;
 }
+.dv-filter-row__msgs--top    { background: #e8f5f2; color: #075e54; }
+.dv-filter-row__msgs--bottom { background: #fef2f2; color: #b7131a; }
 
 /* ── Right column ────────────────────────────────────────────────────── */
 .dv-right-col {
   display: flex; flex-direction: column; gap: 16px;
-  flex: 1 1 0; min-width: 0; overflow-y: auto;
+  flex: 1 1 0; min-width: 0;
 }
 
 /* ── Chart card ──────────────────────────────────────────────────────── */

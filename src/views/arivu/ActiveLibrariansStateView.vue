@@ -1,10 +1,15 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
+import { storeToRefs } from 'pinia'
+import { useRouter } from 'vue-router'
 import KarnatakaMap, { type DistrictStat } from '@/components/arivu/KarnatakaMap.vue'
 import ActivityOverTime from '@/components/arivu/ActivityOverTime.vue'
+import { useArivuUiStore } from '@/stores/arivu-ui'
 
+const router = useRouter()
 const activeMetricTab = ref<'power' | 'silent'>('power')
-const isSidebarCollapsed = ref(false)
+const arivuUi = useArivuUiStore()
+const { isSidebarCollapsed } = storeToRefs(arivuUi)
 
 const districtData: Record<string, DistrictStat> = {
   'Bengaluru Urban':  { total: 320, active: 218, inactive: 102, growth: 8  },  // 68% healthy
@@ -71,6 +76,32 @@ const powerUsers = [
   { rank: 19, name: 'Basavraj K.',   district: 'Chitradurga',     msgs: 152 },
   { rank: 20, name: 'Manjula D.',    district: 'Hassan',          msgs: 138 },
 ]
+
+const bottomUsers = [
+  { rank: 1,  name: 'Geetha M.',    district: 'Yadgir',          msgs: 4  },
+  { rank: 2,  name: 'Basava Raj',   district: 'Raichur',         msgs: 8  },
+  { rank: 3,  name: 'Shobha K.',    district: 'Shivamogga',      msgs: 11 },
+  { rank: 4,  name: 'Ravi Nayak',   district: 'Chamarajanagar',  msgs: 14 },
+  { rank: 5,  name: 'Parvathi S.',  district: 'Kodagu',          msgs: 17 },
+  { rank: 6,  name: 'Murugan R.',   district: 'Ramanagara',      msgs: 19 },
+  { rank: 7,  name: 'Suma Hegde',   district: 'Vijayapura',      msgs: 22 },
+  { rank: 8,  name: 'Irfan M.',     district: 'Ballari',         msgs: 25 },
+  { rank: 9,  name: 'Kiran D.',     district: 'Koppal',          msgs: 28 },
+  { rank: 10, name: 'Anitha R.',    district: 'Gadag',           msgs: 31 },
+  { rank: 11, name: 'Deepak S.',    district: 'Bagalkot',        msgs: 34 },
+  { rank: 12, name: 'Meera P.',     district: 'Haveri',          msgs: 37 },
+  { rank: 13, name: 'Vinod K.',     district: 'Bidar',           msgs: 39 },
+  { rank: 14, name: 'Nalini G.',    district: 'Chitradurga',     msgs: 42 },
+  { rank: 15, name: 'Ramesh B.',    district: 'Kalaburagi',      msgs: 44 },
+  { rank: 16, name: 'Geeta N.',     district: 'Uttara Kannada',  msgs: 46 },
+  { rank: 17, name: 'Suresh M.',    district: 'Chikkamagaluru',  msgs: 48 },
+  { rank: 18, name: 'Lakshmi T.',   district: 'Davanagere',      msgs: 51 },
+  { rank: 19, name: 'Ravi P.',      district: 'Mandya',          msgs: 53 },
+  { rank: 20, name: 'Priya D.',     district: 'Belagavi',        msgs: 55 },
+]
+
+const displayedUsers = computed(() => activeMetricTab.value === 'power' ? powerUsers : bottomUsers)
+const listLabel = computed(() => activeMetricTab.value === 'power' ? 'TOP 20' : 'BOTTOM 20')
 
 
 </script>
@@ -140,7 +171,7 @@ const powerUsers = [
         <!-- Sidebar header with toggle -->
         <div class="als-sidebar__header">
           <span v-if="!isSidebarCollapsed" class="als-sidebar__header-title">Menu</span>
-          <button class="als-sidebar__toggle" :title="isSidebarCollapsed ? 'Expand' : 'Collapse'" @click="isSidebarCollapsed = !isSidebarCollapsed">
+          <button class="als-sidebar__toggle" :title="isSidebarCollapsed ? 'Expand' : 'Collapse'" @click="arivuUi.toggleSidebar()">
             {{ isSidebarCollapsed ? '›' : '‹' }}
           </button>
         </div>
@@ -170,6 +201,7 @@ const powerUsers = [
           <div class="als-title-row">
             <div class="als-title-row__left">
               <span class="als-title-row__breadcrumb">Karnataka</span>
+              <RouterLink to="/arivu/active-librarians" class="als-general-link">View General</RouterLink>
               <span class="als-title-row__heading">Active Librarians</span>
             </div>
             <div class="als-spacer"></div>
@@ -237,21 +269,26 @@ const powerUsers = [
                 >Silent Users</button>
               </div>
             </div>
-            <!-- TOP 20 -->
-            <div class="als-filter-panel__top-label">TOP 20</div>
-            <!-- List -->
+            <!-- List label -->
             <div
-              v-for="(user, idx) in powerUsers"
-              :key="user.rank"
-              class="als-filter-row"
-              :class="idx < powerUsers.length - 1 ? 'als-filter-row--border' : ''"
-            >
-              <div class="als-filter-row__rank">{{ user.rank }}</div>
-              <div class="als-filter-row__info">
-                <span class="als-filter-row__name">{{ user.name }}</span>
-                <span class="als-filter-row__district">{{ user.district }}</span>
+              class="als-filter-panel__list-label"
+              :class="activeMetricTab === 'power' ? 'als-filter-panel__list-label--top' : 'als-filter-panel__list-label--bottom'"
+            >{{ listLabel }}</div>
+            <!-- List -->
+            <div class="als-filter-panel__list">
+              <div
+                v-for="(user, idx) in displayedUsers"
+                :key="user.rank"
+                class="als-filter-row"
+                :class="idx < displayedUsers.length - 1 ? 'als-filter-row--border' : ''"
+              >
+                <div class="als-filter-row__rank" :class="activeMetricTab === 'power' ? 'als-filter-row__rank--top' : 'als-filter-row__rank--bottom'">{{ user.rank }}</div>
+                <div class="als-filter-row__info">
+                  <span class="als-filter-row__name" @click="router.push({ name: 'arivu-librarian', params: { name: user.name } })">{{ user.name }}</span>
+                  <span class="als-filter-row__district">{{ user.district }}</span>
+                </div>
+                <div class="als-filter-row__msgs" :class="activeMetricTab === 'power' ? 'als-filter-row__msgs--top' : 'als-filter-row__msgs--bottom'">{{ user.msgs }}</div>
               </div>
-              <div class="als-filter-row__msgs">{{ user.msgs }}</div>
             </div>
             <div class="als-filter-panel__divider"></div>
           </div>
@@ -451,16 +488,17 @@ const powerUsers = [
   text-transform: uppercase;
 }
 .als-sidebar__toggle {
-  border: none;
-  background: transparent;
+  border: 1px solid #e5e7eb;
+  background: #f3f4f6;
+  border-radius: 6px;
   cursor: pointer;
-  color: #757575;
-  font-size: 18px;
+  color: #424242;
+  font-size: 20px;
   line-height: 1;
-  padding: 0 2px;
+  padding: 4px 9px;
   flex-shrink: 0;
 }
-.als-sidebar__toggle:hover { color: #212121; }
+.als-sidebar__toggle:hover { background: #e5e7eb; color: #075e54; border-color: #c6c6c6; }
 
 .als-sidebar__item {
   display: flex;
@@ -506,6 +544,8 @@ const powerUsers = [
 }
 .als-title-row__left { display: flex; flex-direction: column; gap: 4px; }
 .als-title-row__breadcrumb { color: #075e54; font-size: 16px; font-weight: 500; }
+.als-general-link { color: #075e54; font-size: 14px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.als-general-link:hover { color: #054d45; }
 .als-title-row__heading    { color: #212121; font-size: 22px; font-weight: 700; }
 
 .als-month-chip {
@@ -564,10 +604,12 @@ const powerUsers = [
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  padding-bottom: 16px;
+  overflow: hidden;
+}
+.als-filter-panel__list {
+  flex: 1 1 0;
+  min-height: 0;
   overflow-y: auto;
-  align-self: flex-start;
-  max-height: 900px;
 }
 .als-filter-panel__header {
   border-bottom: 1px solid #e5e7eb;
@@ -583,14 +625,15 @@ const powerUsers = [
   padding: 12px 8px 12px 12px;
   flex-shrink: 0;
 }
-.als-filter-panel__top-label {
-  color: #16a34a;
+.als-filter-panel__list-label {
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 1px;
   padding: 8px 12px 4px;
   flex-shrink: 0;
 }
+.als-filter-panel__list-label--top    { color: #16a34a; }
+.als-filter-panel__list-label--bottom { color: #b7131a; }
 .als-filter-panel__divider {
   height: 1px;
   background: #e5e7eb;
@@ -635,14 +678,14 @@ const powerUsers = [
 }
 .als-filter-row--border { border-bottom: 1px solid #e5e7eb; }
 .als-filter-row__rank {
-  background: #f0fdf4;
-  color: #16a34a;
   font-size: 14px;
   font-weight: 700;
   padding: 2px 6px;
   border-radius: 3px;
   flex-shrink: 0;
 }
+.als-filter-row__rank--top    { background: #f0fdf4; color: #16a34a; }
+.als-filter-row__rank--bottom { background: #fef2f2; color: #b7131a; }
 .als-filter-row__info {
   display: flex;
   flex-direction: column;
@@ -650,17 +693,22 @@ const powerUsers = [
   flex: 1;
   min-width: 0;
 }
-.als-filter-row__name     { color: #212121; font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.als-filter-row__name {
+  color: #212121; font-size: 14px; font-weight: 500;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  cursor: pointer;
+}
+.als-filter-row__name:hover { color: #075e54; text-decoration: underline; text-underline-offset: 2px; }
 .als-filter-row__district { color: #757575; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .als-filter-row__msgs {
-  background: #e8f5f2;
-  color: #075e54;
   font-size: 14px;
   font-weight: 700;
   padding: 2px 6px;
   border-radius: 4px;
   flex-shrink: 0;
 }
+.als-filter-row__msgs--top    { background: #e8f5f2; color: #075e54; }
+.als-filter-row__msgs--bottom { background: #fef2f2; color: #b7131a; }
 
 /* ── Right column ────────────────────────────────────────────────────── */
 .als-right-col {

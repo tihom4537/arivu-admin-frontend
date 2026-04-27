@@ -209,6 +209,19 @@ const chartDatasets = [
               :datasets="chartDatasets"
               :height="220"
             />
+            <div class="ah-chart-legend">
+              <div
+                v-for="ds in chartDatasets"
+                :key="ds.label"
+                class="ah-chart-legend__item"
+              >
+                <span
+                  class="ah-chart-legend__dot"
+                  :style="{ background: ds.borderColor as string }"
+                ></span>
+                <span class="ah-chart-legend__label">{{ ds.label }}</span>
+              </div>
+            </div>
           </div>
 
         </div>
@@ -318,7 +331,6 @@ const chartDatasets = [
   padding: 16px 20px;
   width: 367px; flex-shrink: 0;
   display: flex; flex-direction: column; gap: 16px;
-  overflow-y: auto;
 }
 .ah-qa__header { display: flex; align-items: center; justify-content: space-between; }
 .ah-qa__title { font-size: 14px; font-weight: 500; color: black; }
@@ -368,5 +380,17 @@ const chartDatasets = [
 }
 .ah-chart-card__title {
   font-size: 14px; font-weight: 500; color: black; text-transform: uppercase;
+}
+.ah-chart-legend {
+  display: flex; gap: 24px; flex-wrap: wrap;
+}
+.ah-chart-legend__item {
+  display: flex; align-items: center; gap: 8px;
+}
+.ah-chart-legend__dot {
+  width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+}
+.ah-chart-legend__label {
+  font-size: 13px; color: #757575;
 }
 </style>

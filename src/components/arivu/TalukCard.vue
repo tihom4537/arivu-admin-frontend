@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import MoreDetailsLink from '@/components/arivu/MoreDetailsLink.vue'
+
 defineProps<{
   name: string
   status: 'healthy' | 'moderate' | 'low'
@@ -35,10 +37,7 @@ defineEmits<{ click: [] }>()
           <span class="material-icons tc__trend-icon">{{ trend >= 0 ? 'arrow_upward' : 'arrow_downward' }}</span>
           {{ trend >= 0 ? '+' : '' }}{{ trend }}% vs last month
         </span>
-        <span class="tc__more">
-          <span class="material-icons tc__more-icon">arrow_forward</span>
-          More Details
-        </span>
+        <MoreDetailsLink @click.stop />
       </div>
     </div>
   </div>
@@ -112,13 +111,4 @@ defineEmits<{ click: [] }>()
 .tc__trend-icon { font-size: 12px; line-height: 1; }
 .tc__trend--up   { color: #16a34a; }
 .tc__trend--down { color: #b7131a; }
-.tc__more {
-  display: flex; align-items: center; gap: 4px;
-  color: #075e54;
-  font-size: 12px;
-  font-weight: 500;
-  text-decoration: underline;
-  cursor: pointer;
-}
-.tc__more-icon { font-size: 12px; line-height: 1; }
 </style>
