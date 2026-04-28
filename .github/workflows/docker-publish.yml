@@ -50,5 +50,7 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            VITE_DEV_BYPASS_AUTH=true
           cache-from: type=gha
           cache-to: type=gha,mode=max

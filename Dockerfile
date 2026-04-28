@@ -1,6 +1,9 @@
 # Build stage
 FROM node:20-alpine AS builder
 
+ARG VITE_DEV_BYPASS_AUTH=false
+ENV VITE_DEV_BYPASS_AUTH=$VITE_DEV_BYPASS_AUTH
+
 WORKDIR /app
 
 # Copy package files
