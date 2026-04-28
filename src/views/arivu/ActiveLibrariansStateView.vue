@@ -44,14 +44,16 @@ const districtData: Record<string, DistrictStat> = {
 }
 
 const navItems = [
-  { icon: '📅', label: 'Monthly Circulars', hasDot: true },
-  { icon: '📸', label: 'Submitted Activities', hasDot: false },
-  { icon: '📖', label: 'Training Resources', hasDot: false },
-  { icon: '💡', label: 'Activity Ideas', hasDot: false },
-  { icon: '📝', label: 'Shared experiences', hasDot: false },
-  { icon: '🖥️', label: 'Digital Support', hasDot: false },
-  { icon: '📊', label: 'Librarian Profiles', hasDot: false },
-  { icon: '➡️', label: 'Nudges', hasDot: false },
+  { icon: '📅', label: 'Monthly Circulars',   hasDot: true  },
+  { icon: '📸', label: 'Submitted Activities', hasDot: false, route: '/arivu/submitted-activities' },
+  { icon: '📖', label: 'Training Resources',  hasDot: false },
+  { icon: '💡', label: 'Activity Ideas',       hasDot: false },
+  { icon: '📝', label: 'Shared experiences',  hasDot: false },
+  { icon: '🖥️', label: 'Digital Support',     hasDot: false },
+  { icon: '📊', label: 'Librarian Profiles',  hasDot: false },
+  { icon: '➡️', label: 'Nudges',              hasDot: false },
+  { icon: '🤳', label: 'Librarian Activity',  hasDot: false, route: '/arivu/active-librarians' },
+  { icon: '⏰', label: 'Sessions & Usage',    hasDot: false, route: '/arivu/sessions-usage' },
 ]
 
 const powerUsers = [
@@ -172,24 +174,30 @@ const listLabel = computed(() => activeMetricTab.value === 'power' ? 'TOP 20' : 
         <div class="als-sidebar__header">
           <span v-if="!isSidebarCollapsed" class="als-sidebar__header-title">Menu</span>
           <button class="als-sidebar__toggle" :title="isSidebarCollapsed ? 'Expand' : 'Collapse'" @click="arivuUi.toggleSidebar()">
-            {{ isSidebarCollapsed ? '›' : '‹' }}
+            <span class="material-icons" style="font-size:22px;line-height:1;">{{ isSidebarCollapsed ? 'chevron_right' : 'chevron_left' }}</span>
           </button>
         </div>
-        <!-- Overview (active) -->
-        <RouterLink to="/arivu" class="als-sidebar__item als-sidebar__item--active" style="text-decoration:none;">
+        <RouterLink to="/arivu" class="als-sidebar__item als-sidebar__item--border" style="text-decoration:none;">
           <span class="material-icons als-sidebar__ov-icon">grid_view</span>
           <span v-if="!isSidebarCollapsed" class="als-sidebar__label als-sidebar__label--dark">Overview</span>
         </RouterLink>
-        <!-- Other nav items — empty for now -->
-        <div
-          v-for="item in navItems"
-          :key="item.label"
-          class="als-sidebar__item als-sidebar__item--border"
-        >
-          <span class="als-sidebar__emoji">{{ item.icon }}</span>
-          <span v-if="!isSidebarCollapsed" class="als-sidebar__label">{{ item.label }}</span>
-          <span v-if="item.hasDot && !isSidebarCollapsed" class="als-sidebar__dot"></span>
-        </div>
+        <template v-for="item in navItems" :key="item.label">
+          <RouterLink
+            v-if="item.route"
+            :to="item.route"
+            class="als-sidebar__item als-sidebar__item--border"
+            :class="{ 'als-sidebar__item--active': item.label === 'Librarian Activity' }"
+            style="text-decoration:none;"
+          >
+            <span class="als-sidebar__emoji">{{ item.icon }}</span>
+            <span v-if="!isSidebarCollapsed" class="als-sidebar__label" :class="{ 'als-sidebar__label--white': item.label === 'Librarian Activity' }">{{ item.label }}</span>
+          </RouterLink>
+          <div v-else class="als-sidebar__item als-sidebar__item--border">
+            <span class="als-sidebar__emoji">{{ item.icon }}</span>
+            <span v-if="!isSidebarCollapsed" class="als-sidebar__label">{{ item.label }}</span>
+            <span v-if="item.hasDot && !isSidebarCollapsed" class="als-sidebar__dot"></span>
+          </div>
+        </template>
       </aside>
 
       <!-- Main content -->
@@ -351,7 +359,7 @@ const listLabel = computed(() => activeMetricTab.value === 'power' ? 'TOP 20' : 
   border-radius: 50px;
 }
 *::-webkit-scrollbar-thumb:hover {
-  background: #054d45;
+  background: #075e54;
 }
 </style>
 
@@ -492,8 +500,8 @@ const listLabel = computed(() => activeMetricTab.value === 'power' ? 'TOP 20' : 
   background: #f3f4f6;
   border-radius: 6px;
   cursor: pointer;
-  color: #424242;
-  font-size: 20px;
+  color: #212121;
+  font-size: 24px;
   line-height: 1;
   padding: 4px 9px;
   flex-shrink: 0;
@@ -508,14 +516,15 @@ const listLabel = computed(() => activeMetricTab.value === 'power' ? 'TOP 20' : 
   border-radius: 8px;
   cursor: pointer;
 }
-.als-sidebar__item--active { background: rgba(82,168,130,0.54); }
+.als-sidebar__item--active { background: #075e54; }
 .als-sidebar__item--border { border-bottom: 1px solid #c6c6c6; }
-.als-sidebar__item--border:hover { background: #f9fafb; }
+.als-sidebar__item--border:hover:not(.als-sidebar__item--active) { background: #f9fafb; }
 
 .als-sidebar__ov-icon { font-size: 18px; line-height: 1; flex-shrink: 0; color: black; }
 .als-sidebar__emoji   { font-size: 16px; width: 21px; text-align: center; flex-shrink: 0; }
 .als-sidebar__label   { color: #757575; font-size: 14px; flex: 1 1 0; }
 .als-sidebar__label--dark { color: #212121; font-weight: 500; }
+.als-sidebar__label--white { color: white; font-weight: 600; }
 .als-sidebar__dot     { width: 6px; height: 6px; background: #b7131a; border-radius: 3px; flex-shrink: 0; }
 
 /* ── Main content ────────────────────────────────────────────────────── */
@@ -545,7 +554,7 @@ const listLabel = computed(() => activeMetricTab.value === 'power' ? 'TOP 20' : 
 .als-title-row__left { display: flex; flex-direction: column; gap: 4px; }
 .als-title-row__breadcrumb { color: #075e54; font-size: 16px; font-weight: 500; }
 .als-general-link { color: #075e54; font-size: 14px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
-.als-general-link:hover { color: #054d45; }
+.als-general-link:hover { color: #075e54; }
 .als-title-row__heading    { color: #212121; font-size: 22px; font-weight: 700; }
 
 .als-month-chip {

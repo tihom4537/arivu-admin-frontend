@@ -9,14 +9,16 @@ const arivuUi = useArivuUiStore()
 const { isSidebarCollapsed } = storeToRefs(arivuUi)
 
 const navItems = [
-  { icon: '📅', label: 'Monthly Circulars',    hasDot: true  },
-  { icon: '📸', label: 'Submitted Activities', hasDot: false },
-  { icon: '📖', label: 'Training Resources',   hasDot: false },
-  { icon: '💡', label: 'Activity Ideas',        hasDot: false },
-  { icon: '📝', label: 'Shared experiences',   hasDot: false },
+  { icon: '📅', label: 'Monthly Circulars',   hasDot: true  },
+  { icon: '📸', label: 'Submitted Activities', hasDot: false, route: '/arivu/submitted-activities' },
+  { icon: '📖', label: 'Training Resources',  hasDot: false },
+  { icon: '💡', label: 'Activity Ideas',       hasDot: false },
+  { icon: '📝', label: 'Shared experiences',  hasDot: false },
   { icon: '🖥️', label: 'Digital Support',     hasDot: false },
-  { icon: '📊', label: 'Librarian Profiles',   hasDot: false },
+  { icon: '📊', label: 'Librarian Profiles',  hasDot: false },
   { icon: '➡️', label: 'Nudges',              hasDot: false },
+  { icon: '🤳', label: 'Librarian Activity',  hasDot: false, route: '/arivu/active-librarians' },
+  { icon: '⏰', label: 'Sessions & Usage',    hasDot: false, route: '/arivu/sessions-usage' },
 ]
 
 
@@ -204,18 +206,30 @@ function classificationColor(c: Classification): string {
         <div class="al-sidebar__header">
           <span v-if="!isSidebarCollapsed" class="al-sidebar__header-title">Menu</span>
           <button class="al-sidebar__toggle" @click="arivuUi.toggleSidebar()">
-            {{ isSidebarCollapsed ? '›' : '‹' }}
+            <span class="material-icons" style="font-size:22px;line-height:1;">{{ isSidebarCollapsed ? 'chevron_right' : 'chevron_left' }}</span>
           </button>
         </div>
-        <RouterLink to="/arivu" class="al-sidebar__item" style="text-decoration:none;">
+        <RouterLink to="/arivu" class="al-sidebar__item al-sidebar__item--border" style="text-decoration:none;">
           <span class="material-icons al-sidebar__ov-icon">grid_view</span>
           <span v-if="!isSidebarCollapsed" class="al-sidebar__label al-sidebar__label--dark">Overview</span>
         </RouterLink>
-        <div v-for="item in navItems" :key="item.label" class="al-sidebar__item al-sidebar__item--border">
-          <span class="al-sidebar__emoji">{{ item.icon }}</span>
-          <span v-if="!isSidebarCollapsed" class="al-sidebar__label">{{ item.label }}</span>
-          <span v-if="item.hasDot && !isSidebarCollapsed" class="al-sidebar__dot"></span>
-        </div>
+        <template v-for="item in navItems" :key="item.label">
+          <RouterLink
+            v-if="item.route"
+            :to="item.route"
+            class="al-sidebar__item al-sidebar__item--border"
+            :class="{ 'al-sidebar__item--active': item.label === 'Librarian Activity' }"
+            style="text-decoration:none;"
+          >
+            <span class="al-sidebar__emoji">{{ item.icon }}</span>
+            <span v-if="!isSidebarCollapsed" class="al-sidebar__label" :class="{ 'al-sidebar__label--white': item.label === 'Librarian Activity' }">{{ item.label }}</span>
+          </RouterLink>
+          <div v-else class="al-sidebar__item al-sidebar__item--border">
+            <span class="al-sidebar__emoji">{{ item.icon }}</span>
+            <span v-if="!isSidebarCollapsed" class="al-sidebar__label">{{ item.label }}</span>
+            <span v-if="item.hasDot && !isSidebarCollapsed" class="al-sidebar__dot"></span>
+          </div>
+        </template>
       </aside>
 
       <!-- Main -->
@@ -238,10 +252,6 @@ function classificationColor(c: Classification): string {
               <span class="al-title-row__heading">Active Librarians</span>
             </div>
             <div class="al-spacer"></div>
-            <div class="al-health-badge">
-              <span class="al-health-badge__dot"></span>
-              <span class="al-health-badge__label">Pilot Programme</span>
-            </div>
             <div class="al-month-chip">
               <span class="al-month-chip__label">April 2026</span>
               <span class="material-icons al-month-chip__icon">expand_more</span>
@@ -366,7 +376,7 @@ function classificationColor(c: Classification): string {
 *::-webkit-scrollbar        { width: 6px; }
 *::-webkit-scrollbar-track  { background: rgba(255,255,255,0.8); border-radius: 50px; }
 *::-webkit-scrollbar-thumb  { background: #075e54; border-radius: 50px; }
-*::-webkit-scrollbar-thumb:hover { background: #054d45; }
+*::-webkit-scrollbar-thumb:hover { background: #075e54; }
 </style>
 
 <style scoped>
@@ -447,6 +457,7 @@ function classificationColor(c: Classification): string {
 .al-sidebar__emoji   { font-size: 16px; width: 21px; text-align: center; flex-shrink: 0; }
 .al-sidebar__label   { color: #757575; font-size: 14px; flex: 1; }
 .al-sidebar__label--dark { color: #212121; font-weight: 500; }
+.al-sidebar__label--white { color: white; font-weight: 600; }
 .al-sidebar__dot     { width: 6px; height: 6px; background: #b7131a; border-radius: 3px; }
 
 /* ── Main ─────────────────────────────────────────────────────────── */
@@ -476,7 +487,7 @@ function classificationColor(c: Classification): string {
   color: #075e54; font-size: 14px; font-weight: 500;
   text-decoration: underline; text-underline-offset: 3px;
 }
-.al-drilldown-link:hover { color: #054d45; }
+.al-drilldown-link:hover { color: #075e54; }
 
 .al-health-badge {
   display: flex; align-items: center; gap: 6px;

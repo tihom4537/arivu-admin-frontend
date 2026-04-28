@@ -16,14 +16,16 @@ const arivuUi = useArivuUiStore()
 const { isSidebarCollapsed } = storeToRefs(arivuUi)
 
 const navItems = [
-  { icon: '📅', label: 'Monthly Circulars',  hasDot: true  },
-  { icon: '📸', label: 'Submitted Activities', hasDot: false },
+  { icon: '📅', label: 'Monthly Circulars',   hasDot: true  },
+  { icon: '📸', label: 'Submitted Activities', hasDot: false, route: '/arivu/submitted-activities' },
   { icon: '📖', label: 'Training Resources',  hasDot: false },
-  { icon: '💡', label: 'Activity Ideas',      hasDot: false },
+  { icon: '💡', label: 'Activity Ideas',       hasDot: false },
   { icon: '📝', label: 'Shared experiences',  hasDot: false },
-  { icon: '🖥️', label: 'Digital Support',    hasDot: false },
+  { icon: '🖥️', label: 'Digital Support',     hasDot: false },
   { icon: '📊', label: 'Librarian Profiles',  hasDot: false },
-  { icon: '➡️', label: 'Nudges',             hasDot: false },
+  { icon: '➡️', label: 'Nudges',              hasDot: false },
+  { icon: '🤳', label: 'Librarian Activity',  hasDot: false, route: '/arivu/active-librarians' },
+  { icon: '⏰', label: 'Sessions & Usage',    hasDot: false, route: '/arivu/sessions-usage' },
 ]
 
 // ── Librarians table ─────────────────────────────────────────────────────
@@ -130,18 +132,30 @@ function goBack() { router.back() }
         <div class="tv-sidebar__header">
           <span v-if="!isSidebarCollapsed" class="tv-sidebar__header-title">Menu</span>
           <button class="tv-sidebar__toggle" @click="arivuUi.toggleSidebar()">
-            {{ isSidebarCollapsed ? '›' : '‹' }}
+            <span class="material-icons" style="font-size:22px;line-height:1;">{{ isSidebarCollapsed ? 'chevron_right' : 'chevron_left' }}</span>
           </button>
         </div>
-        <RouterLink to="/arivu" class="tv-sidebar__item" style="text-decoration:none;">
+        <RouterLink to="/arivu" class="tv-sidebar__item tv-sidebar__item--border" style="text-decoration:none;">
           <span class="material-icons tv-sidebar__ov-icon">grid_view</span>
           <span v-if="!isSidebarCollapsed" class="tv-sidebar__label tv-sidebar__label--dark">Overview</span>
         </RouterLink>
-        <div v-for="item in navItems" :key="item.label" class="tv-sidebar__item tv-sidebar__item--border">
-          <span class="tv-sidebar__emoji">{{ item.icon }}</span>
-          <span v-if="!isSidebarCollapsed" class="tv-sidebar__label">{{ item.label }}</span>
-          <span v-if="item.hasDot && !isSidebarCollapsed" class="tv-sidebar__dot"></span>
-        </div>
+        <template v-for="item in navItems" :key="item.label">
+          <RouterLink
+            v-if="item.route"
+            :to="item.route"
+            class="tv-sidebar__item tv-sidebar__item--border"
+            :class="{ 'tv-sidebar__item--active': item.label === 'Librarian Activity' }"
+            style="text-decoration:none;"
+          >
+            <span class="tv-sidebar__emoji">{{ item.icon }}</span>
+            <span v-if="!isSidebarCollapsed" class="tv-sidebar__label" :class="{ 'tv-sidebar__label--white': item.label === 'Librarian Activity' }">{{ item.label }}</span>
+          </RouterLink>
+          <div v-else class="tv-sidebar__item tv-sidebar__item--border">
+            <span class="tv-sidebar__emoji">{{ item.icon }}</span>
+            <span v-if="!isSidebarCollapsed" class="tv-sidebar__label">{{ item.label }}</span>
+            <span v-if="item.hasDot && !isSidebarCollapsed" class="tv-sidebar__dot"></span>
+          </div>
+        </template>
       </aside>
 
       <!-- Main -->
@@ -290,7 +304,7 @@ function goBack() { router.back() }
 *::-webkit-scrollbar        { width: 6px; }
 *::-webkit-scrollbar-track  { background: rgba(255,255,255,0.8); border-radius: 50px; }
 *::-webkit-scrollbar-thumb  { background: #075e54; border-radius: 50px; }
-*::-webkit-scrollbar-thumb:hover { background: #054d45; }
+*::-webkit-scrollbar-thumb:hover { background: #075e54; }
 </style>
 
 <style scoped>
@@ -365,12 +379,14 @@ function goBack() { router.back() }
 .tv-sidebar__toggle { border: none; background: transparent; cursor: pointer; color: #757575; font-size: 18px; }
 .tv-sidebar__toggle:hover { color: #212121; }
 .tv-sidebar__item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; cursor: pointer; }
+.tv-sidebar__item--active { background: #075e54; }
 .tv-sidebar__item--border { border-bottom: 1px solid #c6c6c6; }
-.tv-sidebar__item--border:hover { background: #f9fafb; }
+.tv-sidebar__item--border:hover:not(.tv-sidebar__item--active) { background: #f9fafb; }
 .tv-sidebar__ov-icon { font-size: 18px; line-height: 1; flex-shrink: 0; color: black; }
 .tv-sidebar__emoji   { font-size: 16px; width: 21px; text-align: center; flex-shrink: 0; }
 .tv-sidebar__label   { color: #757575; font-size: 14px; flex: 1; }
 .tv-sidebar__label--dark { color: #212121; font-weight: 500; }
+.tv-sidebar__label--white { color: white; font-weight: 600; }
 .tv-sidebar__dot     { width: 6px; height: 6px; background: #b7131a; border-radius: 3px; }
 
 /* ── Main ────────────────────────────────────────────────────────────── */
@@ -389,7 +405,7 @@ function goBack() { router.back() }
 }
 .tv-title-row__left    { display: flex; flex-direction: column; gap: 4px; }
 .tv-general-link { color: #075e54; font-size: 14px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
-.tv-general-link:hover { color: #054d45; }
+.tv-general-link:hover { color: #075e54; }
 .tv-title-row__heading { color: #212121; font-size: 22px; font-weight: 700; }
 
 .tv-breadcrumb         { display: flex; align-items: center; gap: 6px; }

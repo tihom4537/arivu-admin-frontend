@@ -16,14 +16,16 @@ const arivuUi = useArivuUiStore()
 const { isSidebarCollapsed } = storeToRefs(arivuUi)
 
 const navItems = [
-  { icon: '📅', label: 'Monthly Circulars', hasDot: true },
-  { icon: '📸', label: 'Submitted Activities', hasDot: false },
-  { icon: '📖', label: 'Training Resources', hasDot: false },
-  { icon: '💡', label: 'Activity Ideas', hasDot: false },
-  { icon: '📝', label: 'Shared experiences', hasDot: false },
-  { icon: '🖥️', label: 'Digital Support', hasDot: false },
-  { icon: '📊', label: 'Librarian Profiles', hasDot: false },
-  { icon: '➡️', label: 'Nudges', hasDot: false },
+  { icon: '📅', label: 'Monthly Circulars',   hasDot: true  },
+  { icon: '📸', label: 'Submitted Activities', hasDot: false, route: '/arivu/submitted-activities' },
+  { icon: '📖', label: 'Training Resources',  hasDot: false },
+  { icon: '💡', label: 'Activity Ideas',       hasDot: false },
+  { icon: '📝', label: 'Shared experiences',  hasDot: false },
+  { icon: '🖥️', label: 'Digital Support',     hasDot: false },
+  { icon: '📊', label: 'Librarian Profiles',  hasDot: false },
+  { icon: '➡️', label: 'Nudges',              hasDot: false },
+  { icon: '🤳', label: 'Librarian Activity',  hasDot: false, route: '/arivu/active-librarians' },
+  { icon: '⏰', label: 'Sessions & Usage',    hasDot: false, route: '/arivu/sessions-usage' },
 ]
 
 const bottomLibrarians = [
@@ -151,23 +153,31 @@ function goToTaluk(name: string) {
         <div class="dv-sidebar__header">
           <span v-if="!isSidebarCollapsed" class="dv-sidebar__header-title">Menu</span>
           <button class="dv-sidebar__toggle" :title="isSidebarCollapsed ? 'Expand' : 'Collapse'" @click="arivuUi.toggleSidebar()">
-            {{ isSidebarCollapsed ? '›' : '‹' }}
+            <span class="material-icons" style="font-size:22px;line-height:1;">{{ isSidebarCollapsed ? 'chevron_right' : 'chevron_left' }}</span>
           </button>
         </div>
         <!-- Overview icon -->
-        <RouterLink to="/arivu" class="dv-sidebar__item" style="text-decoration:none;">
+        <RouterLink to="/arivu" class="dv-sidebar__item dv-sidebar__item--border" style="text-decoration:none;">
           <span class="material-icons dv-sidebar__ov-icon">grid_view</span>
           <span v-if="!isSidebarCollapsed" class="dv-sidebar__label dv-sidebar__label--dark">Overview</span>
         </RouterLink>
-        <div
-          v-for="item in navItems"
-          :key="item.label"
-          class="dv-sidebar__item dv-sidebar__item--border"
-        >
-          <span class="dv-sidebar__emoji">{{ item.icon }}</span>
-          <span v-if="!isSidebarCollapsed" class="dv-sidebar__label">{{ item.label }}</span>
-          <span v-if="item.hasDot && !isSidebarCollapsed" class="dv-sidebar__dot"></span>
-        </div>
+        <template v-for="item in navItems" :key="item.label">
+          <RouterLink
+            v-if="item.route"
+            :to="item.route"
+            class="dv-sidebar__item dv-sidebar__item--border"
+            :class="{ 'dv-sidebar__item--active': item.label === 'Librarian Activity' }"
+            style="text-decoration:none;"
+          >
+            <span class="dv-sidebar__emoji">{{ item.icon }}</span>
+            <span v-if="!isSidebarCollapsed" class="dv-sidebar__label" :class="{ 'dv-sidebar__label--white': item.label === 'Librarian Activity' }">{{ item.label }}</span>
+          </RouterLink>
+          <div v-else class="dv-sidebar__item dv-sidebar__item--border">
+            <span class="dv-sidebar__emoji">{{ item.icon }}</span>
+            <span v-if="!isSidebarCollapsed" class="dv-sidebar__label">{{ item.label }}</span>
+            <span v-if="item.hasDot && !isSidebarCollapsed" class="dv-sidebar__dot"></span>
+          </div>
+        </template>
       </aside>
 
       <!-- Main content -->
@@ -321,7 +331,7 @@ function goToTaluk(name: string) {
 .dv-root *::-webkit-scrollbar       { width: 6px; }
 .dv-root *::-webkit-scrollbar-track { background: rgba(255,255,255,0.8); border-radius: 50px; }
 .dv-root *::-webkit-scrollbar-thumb { background: #075e54; border-radius: 50px; }
-.dv-root *::-webkit-scrollbar-thumb:hover { background: #054d45; }
+.dv-root *::-webkit-scrollbar-thumb:hover { background: #075e54; }
 </style>
 
 <style scoped>
@@ -434,8 +444,8 @@ function goToTaluk(name: string) {
   background: #f3f4f6;
   border-radius: 6px;
   cursor: pointer;
-  color: #424242;
-  font-size: 20px;
+  color: #212121;
+  font-size: 24px;
   line-height: 1;
   padding: 4px 9px;
   flex-shrink: 0;
@@ -446,14 +456,15 @@ function goToTaluk(name: string) {
   display: flex; align-items: center; gap: 10px;
   padding: 10px 12px; border-radius: 8px; cursor: pointer;
 }
-.dv-sidebar__item--active { background: rgba(82,168,130,0.54); }
+.dv-sidebar__item--active { background: #075e54; }
 .dv-sidebar__item--border { border-bottom: 1px solid #c6c6c6; }
-.dv-sidebar__item--border:hover { background: #f9fafb; }
+.dv-sidebar__item--border:hover:not(.dv-sidebar__item--active) { background: #f9fafb; }
 
 .dv-sidebar__ov-icon { font-size: 18px; line-height: 1; flex-shrink: 0; color: black; }
 .dv-sidebar__emoji   { font-size: 16px; width: 21px; text-align: center; flex-shrink: 0; }
 .dv-sidebar__label   { color: #757575; font-size: 14px; flex: 1 1 0; }
 .dv-sidebar__label--dark { color: #212121; font-weight: 500; }
+.dv-sidebar__label--white { color: white; font-weight: 600; }
 .dv-sidebar__dot     { width: 6px; height: 6px; background: #b7131a; border-radius: 3px; flex-shrink: 0; }
 
 /* ── Main content ────────────────────────────────────────────────────── */
@@ -489,7 +500,7 @@ function goToTaluk(name: string) {
 .dv-breadcrumb__district { color: #212121; font-size: 14px; font-weight: 600; }
 
 .dv-general-link { color: #075e54; font-size: 14px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
-.dv-general-link:hover { color: #054d45; }
+.dv-general-link:hover { color: #075e54; }
 .dv-title-row__heading { color: #212121; font-size: 22px; font-weight: 700; }
 
 .dv-title-row__actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
@@ -750,8 +761,8 @@ function goToTaluk(name: string) {
 }
 .dv-taluk-section__titles { display: flex; flex-direction: column; gap: 3px; }
 .dv-taluk-section__title  { color: #212121; font-size: 14px; font-weight: 600; }
-.dv-taluk-section__sub    { color: #757575; font-size: 12px; }
-.dv-taluk-section__hint   { color: #757575; font-size: 12px; flex-shrink: 0; }
+.dv-taluk-section__sub    { color: #757575; font-size: 14px; }
+.dv-taluk-section__hint   { color: #757575; font-size: 14px; flex-shrink: 0; }
 
 .dv-taluk-section__body { padding: 24px; }
 

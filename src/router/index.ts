@@ -280,6 +280,18 @@ const router = createRouter({
       meta: { requiresAuth: true, permission: 'arivu.admin' }
     },
     {
+      path: '/arivu/submitted-activities',
+      name: 'arivu-submitted-activities',
+      component: () => import('@/views/arivu/SubmittedActivitiesView.vue'),
+      meta: { requiresAuth: true, permission: 'arivu.admin' }
+    },
+    {
+      path: '/arivu/sessions-usage',
+      name: 'arivu-sessions-usage',
+      component: () => import('@/views/arivu/SessionsUsageView.vue'),
+      meta: { requiresAuth: true, permission: 'arivu.admin' }
+    },
+    {
       path: '/arivu/librarian/:name',
       name: 'arivu-librarian',
       component: () => import('@/views/arivu/LibrarianProfileView.vue'),

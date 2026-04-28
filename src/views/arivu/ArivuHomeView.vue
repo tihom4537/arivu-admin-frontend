@@ -1,16 +1,23 @@
 <script setup lang="ts">
+import { storeToRefs } from 'pinia'
 import MetricCard from '@/components/arivu/MetricCard.vue'
 import LineChart from '@/components/charts/LineChart.vue'
+import { useArivuUiStore } from '@/stores/arivu-ui'
+
+const arivuUi = useArivuUiStore()
+const { isSidebarCollapsed } = storeToRefs(arivuUi)
 
 const navItems = [
   { icon: '📅', label: 'Monthly Circulars',   hasDot: true  },
-  { icon: '📸', label: 'Submitted Activities', hasDot: false },
+  { icon: '📸', label: 'Submitted Activities', hasDot: false, route: '/arivu/submitted-activities' },
   { icon: '📖', label: 'Training Resources',  hasDot: false },
   { icon: '💡', label: 'Activity Ideas',       hasDot: false },
   { icon: '📝', label: 'Shared Experiences',  hasDot: false },
   { icon: '🖥️', label: 'Digital Support',     hasDot: false },
   { icon: '📊', label: 'Librarian Profiles',  hasDot: false },
   { icon: '➡️', label: 'Nudges',              hasDot: false },
+  { icon: '🤳', label: 'Librarian Activity',  hasDot: false, route: '/arivu/active-librarians' },
+  { icon: '⏰', label: 'Sessions & Usage',    hasDot: false, route: '/arivu/sessions-usage' },
 ]
 
 const metricCards = [
@@ -36,6 +43,7 @@ const metricCards = [
     icon: 'perm_media',
     iconBg: 'bg-[#e8f5f2]',
     iconColor: 'text-[#075e54]',
+    detailsRoute: '/arivu/submitted-activities',
   },
   {
     label: 'Chat Sessions',
@@ -47,6 +55,7 @@ const metricCards = [
     icon: 'perm_media',
     iconBg: 'bg-[#e8f5f2]',
     iconColor: 'text-[#075e54]',
+    detailsRoute: '/arivu/sessions-usage',
   },
 ]
 
@@ -134,16 +143,35 @@ const chartDatasets = [
     <div class="ah-body">
 
       <!-- Sidebar -->
-      <aside class="ah-sidebar">
-        <RouterLink to="/arivu" class="ah-sidebar__item ah-sidebar__item--active" style="text-decoration:none;">
-          <span class="material-icons ah-sidebar__ov-icon">grid_view</span>
-          <span class="ah-sidebar__label ah-sidebar__label--dark">Overview</span>
-        </RouterLink>
-        <div v-for="item in navItems" :key="item.label" class="ah-sidebar__item ah-sidebar__item--border">
-          <span class="ah-sidebar__emoji">{{ item.icon }}</span>
-          <span class="ah-sidebar__label">{{ item.label }}</span>
-          <span v-if="item.hasDot" class="ah-sidebar__dot"></span>
+      <aside class="ah-sidebar" :class="{ 'ah-sidebar--collapsed': isSidebarCollapsed }">
+        <!-- MENU header -->
+        <div class="ah-sidebar__menu-header">
+          <span v-if="!isSidebarCollapsed" class="ah-sidebar__menu-label">MENU</span>
+          <button class="ah-sidebar__toggle" @click="arivuUi.toggleSidebar()" :aria-label="isSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'">
+            <span class="material-icons" style="font-size:22px;line-height:1;">{{ isSidebarCollapsed ? 'chevron_right' : 'chevron_left' }}</span>
+          </button>
         </div>
+        <RouterLink to="/arivu" class="ah-sidebar__item ah-sidebar__item--active ah-sidebar__item--border" style="text-decoration:none;" :title="isSidebarCollapsed ? 'Overview' : undefined">
+          <span class="material-icons ah-sidebar__ov-icon">grid_view</span>
+          <span v-if="!isSidebarCollapsed" class="ah-sidebar__label ah-sidebar__label--white">Overview</span>
+        </RouterLink>
+        <template v-for="item in navItems" :key="item.label">
+          <RouterLink
+            v-if="item.route"
+            :to="item.route"
+            class="ah-sidebar__item ah-sidebar__item--border"
+            style="text-decoration:none;"
+            :title="isSidebarCollapsed ? item.label : undefined"
+          >
+            <span class="ah-sidebar__emoji">{{ item.icon }}</span>
+            <span v-if="!isSidebarCollapsed" class="ah-sidebar__label">{{ item.label }}</span>
+          </RouterLink>
+          <div v-else class="ah-sidebar__item ah-sidebar__item--border" :title="isSidebarCollapsed ? item.label : undefined">
+            <span class="ah-sidebar__emoji">{{ item.icon }}</span>
+            <span v-if="!isSidebarCollapsed" class="ah-sidebar__label">{{ item.label }}</span>
+            <span v-if="item.hasDot && !isSidebarCollapsed" class="ah-sidebar__dot"></span>
+          </div>
+        </template>
       </aside>
 
       <!-- Main -->
@@ -290,19 +318,33 @@ const chartDatasets = [
 .ah-sidebar {
   background: white; border-right: 1px solid #e5e7eb;
   width: 240px; flex-shrink: 0; display: flex; flex-direction: column;
-  padding: 24px 12px; overflow-y: auto; gap: 2px;
+  padding: 16px 12px; overflow-y: auto; gap: 2px;
+  transition: width 0.2s ease;
 }
+.ah-sidebar--collapsed { width: 60px; padding: 16px 8px; }
+.ah-sidebar__menu-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 4px 12px 4px; margin-bottom: 4px; border-bottom: 1px solid #e5e7eb;
+}
+.ah-sidebar--collapsed .ah-sidebar__menu-header { justify-content: center; }
+.ah-sidebar__menu-label { color: #9ca3af; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; }
+.ah-sidebar__toggle {
+  background: none; border: 1px solid #e5e7eb; cursor: pointer; padding: 2px 6px;
+  color: #757575; border-radius: 4px; font-size: 18px; line-height: 1;
+}
+.ah-sidebar__toggle:hover { background: #e5e7eb; color: #075e54; border-color: #c6c6c6; }
 .ah-sidebar__item {
   display: flex; align-items: center; gap: 10px;
   padding: 10px 12px; border-radius: 8px; cursor: pointer;
 }
-.ah-sidebar__item--active { background: rgba(82,168,130,0.54); }
+.ah-sidebar--collapsed .ah-sidebar__item { justify-content: center; padding: 10px 8px; }
+.ah-sidebar__item--active { background: #075e54; }
 .ah-sidebar__item--border { border-bottom: 1px solid #c6c6c6; }
-.ah-sidebar__item--border:hover { background: #f9fafb; }
-.ah-sidebar__ov-icon { font-size: 18px; line-height: 1; flex-shrink: 0; color: black; }
+.ah-sidebar__item--border:hover:not(.ah-sidebar__item--active) { background: #f9fafb; }
+.ah-sidebar__ov-icon { font-size: 18px; line-height: 1; flex-shrink: 0; color: white; }
 .ah-sidebar__emoji   { font-size: 16px; width: 21px; text-align: center; flex-shrink: 0; }
 .ah-sidebar__label   { color: #757575; font-size: 14px; flex: 1; }
-.ah-sidebar__label--dark { color: #212121; font-weight: 500; }
+.ah-sidebar__label--white { color: white; font-weight: 500; }
 .ah-sidebar__dot { width: 6px; height: 6px; background: #b7131a; border-radius: 3px; flex-shrink: 0; margin-left: auto; }
 
 /* Main */
@@ -391,6 +433,6 @@ const chartDatasets = [
   width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
 }
 .ah-chart-legend__label {
-  font-size: 13px; color: #757575;
+  font-size: 14px; color: #757575;
 }
 </style>

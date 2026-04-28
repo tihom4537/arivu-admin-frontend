@@ -6,6 +6,7 @@ import type { ChartDataset } from 'chart.js'
 import BarChart from '@/components/charts/BarChart.vue'
 import LineChart from '@/components/charts/LineChart.vue'
 import MoreDetailsLink from '@/components/arivu/MoreDetailsLink.vue'
+import SubmittedActivitiesOverTime from '@/components/arivu/SubmittedActivitiesOverTime.vue'
 import { useArivuUiStore } from '@/stores/arivu-ui'
 
 const route = useRoute()
@@ -87,15 +88,19 @@ function toggleCard(key: CardKey) {
   selectedCard.value = selectedCard.value === key ? null : key
 }
 
+const starsThisMonth = ref(3)
+
 const navItems = [
   { icon: '📅', label: 'Monthly Circulars',   hasDot: true  },
-  { icon: '📸', label: 'Submitted Activities', hasDot: false },
-  { icon: '📖', label: 'Training Resources',   hasDot: false },
+  { icon: '📸', label: 'Submitted Activities', hasDot: false, route: '/arivu/submitted-activities' },
+  { icon: '📖', label: 'Training Resources',  hasDot: false },
   { icon: '💡', label: 'Activity Ideas',       hasDot: false },
-  { icon: '📝', label: 'Shared experiences',   hasDot: false },
+  { icon: '📝', label: 'Shared experiences',  hasDot: false },
   { icon: '🖥️', label: 'Digital Support',     hasDot: false },
-  { icon: '📊', label: 'Librarian Profiles',   hasDot: false },
+  { icon: '📊', label: 'Librarian Profiles',  hasDot: false },
   { icon: '➡️', label: 'Nudges',              hasDot: false },
+  { icon: '🤳', label: 'Librarian Activity',  hasDot: false, route: '/arivu/active-librarians' },
+  { icon: '⏰', label: 'Sessions & Usage',    hasDot: false, route: '/arivu/sessions-usage' },
 ]
 </script>
 
@@ -156,25 +161,36 @@ const navItems = [
 
       <!-- Sidebar -->
       <aside class="lp-sidebar" :class="{ 'lp-sidebar--collapsed': isSidebarCollapsed }">
-        <button class="lp-sidebar__hamburger" @click="arivuUi.toggleSidebar()">
-          <span class="lp-sidebar__bar"></span>
-          <span class="lp-sidebar__bar"></span>
-          <span class="lp-sidebar__bar"></span>
-        </button>
+        <div class="lp-sidebar__header">
+          <span v-if="!isSidebarCollapsed" class="lp-sidebar__header-title">MENU</span>
+          <button class="lp-sidebar__toggle" @click="arivuUi.toggleSidebar()" :aria-label="isSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'">
+            <span class="material-icons" style="font-size:22px;line-height:1;">{{ isSidebarCollapsed ? 'chevron_right' : 'chevron_left' }}</span>
+          </button>
+        </div>
         <RouterLink to="/arivu" class="lp-sidebar__item" style="text-decoration:none;">
           <span class="material-icons lp-sidebar__ov-icon">grid_view</span>
           <span v-if="!isSidebarCollapsed" class="lp-sidebar__label">Overview</span>
         </RouterLink>
-        <div
-          v-for="item in navItems"
-          :key="item.label"
-          class="lp-sidebar__item"
-          :class="{ 'lp-sidebar__item--active': item.label === 'Librarian Profiles' }"
-        >
-          <span class="lp-sidebar__emoji">{{ item.icon }}</span>
-          <span v-if="!isSidebarCollapsed" class="lp-sidebar__label" :class="{ 'lp-sidebar__label--white': item.label === 'Librarian Profiles' }">{{ item.label }}</span>
-          <span v-if="item.hasDot && !isSidebarCollapsed" class="lp-sidebar__dot"></span>
-        </div>
+        <template v-for="item in navItems" :key="item.label">
+          <RouterLink
+            v-if="item.route && item.label !== 'Librarian Profiles'"
+            :to="item.route"
+            class="lp-sidebar__item"
+            style="text-decoration:none;"
+          >
+            <span class="lp-sidebar__emoji">{{ item.icon }}</span>
+            <span v-if="!isSidebarCollapsed" class="lp-sidebar__label">{{ item.label }}</span>
+          </RouterLink>
+          <div
+            v-else
+            class="lp-sidebar__item"
+            :class="{ 'lp-sidebar__item--active': item.label === 'Librarian Profiles' }"
+          >
+            <span class="lp-sidebar__emoji">{{ item.icon }}</span>
+            <span v-if="!isSidebarCollapsed" class="lp-sidebar__label" :class="{ 'lp-sidebar__label--white': item.label === 'Librarian Profiles' }">{{ item.label }}</span>
+            <span v-if="item.hasDot && !isSidebarCollapsed" class="lp-sidebar__dot"></span>
+          </div>
+        </template>
       </aside>
 
       <!-- Main -->
@@ -278,6 +294,11 @@ const navItems = [
                     <span class="lp-ic__detail-val">10-20 participants</span>
                   </div>
                 </div>
+                <MoreDetailsLink
+                  label="Click for more details"
+                  :show-arrow="false"
+                  @click.stop="toggleCard('activities')"
+                />
               </div>
 
               <!-- Sessions this Month -->
@@ -334,6 +355,28 @@ const navItems = [
                 <span class="lp-legend-dot" style="background:#16A34A"></span><span class="lp-legend-label">Power User</span>
                 <span class="lp-legend-dot" style="background:#F59E0B"></span><span class="lp-legend-label">Active</span>
                 <span class="lp-legend-dot" style="background:#B7131A"></span><span class="lp-legend-label">Silent</span>
+              </div>
+            </div>
+            </Transition>
+
+            <!-- Detail panel — shown only when activities card is selected -->
+            <Transition name="lp-detail">
+            <div v-if="selectedCard === 'activities'" class="lp-act-detail">
+              <!-- Chart: ~75% -->
+              <div class="lp-act-detail__chart">
+                <SubmittedActivitiesOverTime :trendPct="8" :trendUp="true" />
+              </div>
+              <!-- Stars: ~25% -->
+              <div class="lp-act-detail__stars">
+                <div class="lp-stars-card">
+                  <div class="lp-stars-card__heading">Stars Earned</div>
+                  <div class="lp-stars-card__sub">{{ starsThisMonth }}/4 stars this month</div>
+                  <img
+                    :src="`/star${starsThisMonth}.png`"
+                    :alt="`${starsThisMonth} star${starsThisMonth !== 1 ? 's' : ''}`"
+                    class="lp-stars-card__img"
+                  />
+                </div>
               </div>
             </div>
             </Transition>
@@ -402,7 +445,7 @@ const navItems = [
 .lp-root *::-webkit-scrollbar       { width: 6px; }
 .lp-root *::-webkit-scrollbar-track { background: rgba(255,255,255,0.8); border-radius: 50px; }
 .lp-root *::-webkit-scrollbar-thumb { background: #075e54; border-radius: 50px; }
-.lp-root *::-webkit-scrollbar-thumb:hover { background: #054d45; }
+.lp-root *::-webkit-scrollbar-thumb:hover { background: #075e54; }
 </style>
 
 <style scoped>
@@ -469,19 +512,21 @@ const navItems = [
   width: 240px; flex-shrink: 0;
   display: flex; flex-direction: column;
   padding: 0 8px 16px; overflow-y: auto;
-  transition: width 0.2s ease;
+  transition: width 0.2s ease; gap: 2px;
 }
 .lp-sidebar--collapsed { width: 56px; padding: 0 4px 16px; }
 
-.lp-sidebar__hamburger {
-  display: flex; flex-direction: column; gap: 3px; justify-content: center;
-  padding: 14px 16px; background: transparent; border: none; cursor: pointer;
-  border-radius: 4px; flex-shrink: 0; align-self: flex-start; width: 100%;
+.lp-sidebar__header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 12px 12px; border-bottom: 1px solid #e5e7eb; flex-shrink: 0;
 }
-.lp-sidebar__hamburger:hover { background: #f9fafb; }
-.lp-sidebar__bar {
-  display: block; height: 2px; width: 18px; background: #212121; border-radius: 1px;
+.lp-sidebar--collapsed .lp-sidebar__header { justify-content: center; padding: 16px 8px 12px; }
+.lp-sidebar__header-title { color: #9ca3af; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; }
+.lp-sidebar__toggle {
+  background: none; border: 1px solid #e5e7eb; cursor: pointer; padding: 2px 6px;
+  color: #757575; border-radius: 4px; font-size: 18px; line-height: 1;
 }
+.lp-sidebar__toggle:hover { background: #e5e7eb; color: #075e54; border-color: #c6c6c6; }
 
 .lp-sidebar__item {
   display: flex; align-items: center; gap: 10px; padding: 0 10px;
@@ -535,7 +580,7 @@ const navItems = [
   font-size: 14px; font-weight: 600; border-radius: 20px; padding: 6px 10px;
   white-space: nowrap;
 }
-.lp-id-meta__text { color: #757575; font-size: 12px; white-space: nowrap; }
+.lp-id-meta__text { color: #757575; font-size: 14px; white-space: nowrap; }
 
 .lp-id-stats {
   display: flex; align-items: stretch; height: 60px; padding: 0 20px;
@@ -595,8 +640,8 @@ const navItems = [
 /* ── Detail panel slide-down transition ───────────────────────────── */
 .lp-detail-enter-active,
 .lp-detail-leave-active {
-  transition: opacity 0.2s ease, max-height 0.25s ease;
-  max-height: 600px;
+  transition: opacity 0.2s ease, max-height 0.35s ease;
+  max-height: 1200px;
   overflow: hidden;
 }
 .lp-detail-enter-from,
@@ -680,6 +725,55 @@ const navItems = [
 }
 .lp-legend-dot   { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
 .lp-legend-label { color: #757575; font-size: 14px; }
+
+/* ── Activities detail panel ───────────────────────────────────────── */
+.lp-act-detail {
+  display: flex;
+  gap: 16px;
+  align-items: stretch;
+}
+.lp-act-detail__chart {
+  flex: 3;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.lp-act-detail__chart > * {
+  flex: 1;
+}
+.lp-act-detail__stars {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.lp-stars-card {
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px 0 rgba(0,0,0,0.07);
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+  flex: 1;
+  box-sizing: border-box;
+}
+.lp-stars-card__heading {
+  color: #212121;
+  font-size: 14px;
+  font-weight: 700;
+}
+.lp-stars-card__sub {
+  color: #757575;
+  font-size: 14px;
+}
+.lp-stars-card__img {
+  width: 100%;
+  max-width: 180px;
+  object-fit: contain;
+  margin-top: 8px;
+}
 
 /* ── Ideas row ─────────────────────────────────────────────────────── */
 .lp-ideas-row { display: flex; align-items: flex-end; justify-content: space-between; }

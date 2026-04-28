@@ -48,18 +48,18 @@ defineEmits<{ (e: 'click'): void }>()
 }
 
 .pc-card:active {
-  background: rgba(18, 140, 126, 0.22);
-  border-color: #128C7E;
+  background: rgba(7, 94, 84, 0.22);
+  border-color: #075E54;
 }
 
 .pc-card--selected {
-  background: rgba(18, 140, 126, 0.18);
-  border-color: #128C7E;
-  box-shadow: 0 0 0 2px rgba(18,140,126,0.18);
+  background: rgba(7, 94, 84, 0.18);
+  border-color: #075E54;
+  box-shadow: 0 0 0 2px rgba(7,94,84,0.18);
 }
 
 .pc-card__icon  { font-size: 22px; line-height: 1; }
 .pc-card__label { color: #212121; font-size: 14px; font-weight: 600; }
-.pc-card__count { color: #128C7E; font-size: 22px; font-weight: 700; line-height: 1; }
+.pc-card__count { color: #075E54; font-size: 22px; font-weight: 700; line-height: 1; }
 .pc-card__sub   { color: #757575; font-size: 14px; }
 </style>

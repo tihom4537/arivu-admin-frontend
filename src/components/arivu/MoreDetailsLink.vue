@@ -53,6 +53,6 @@ withDefaults(defineProps<{
   text-decoration: underline;
   white-space: nowrap;
 }
-.mdl-link:hover .mdl-label { color: #054d45; }
-.mdl-link:hover .mdl-icon   { color: #054d45; }
+.mdl-link:hover .mdl-label { color: #075e54; }
+.mdl-link:hover .mdl-icon   { color: #075e54; }
 </style>

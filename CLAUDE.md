@@ -61,6 +61,8 @@ Reusable chart primitives in `src/components/charts/`
 - Colors/fonts come from the caller (dataset props) — never hardcode in these components
 
 ## Colors
+
+### Core palette
 | Role | Hex | Usage |
 |---|---|---|
 | Primary | `#075E54` | Nav, headers, primary buttons |
@@ -69,7 +71,31 @@ Reusable chart primitives in `src/components/charts/`
 | Secondary Light | `#DCF8C6` | Tags, subtle highlights |
 | WA Green | `#25D366` | Badges, indicators only |
 
-Use UX4G semantic colors for success/warning/error/info — not `#25D366` or `#DCF8C6`.
+### Semantic grays
+| Role | Hex | Usage |
+|---|---|---|
+| Near-black | `#212121` | Primary text |
+| Gray 600 | `#757575` | Secondary text, labels |
+| Gray 400 | `#9CA3AF` | Placeholder, separator dots |
+| Gray 200 | `#E5E7EB` | Borders, dividers |
+| Gray 300 | `#C6C6C6` | Stronger borders, filter chips |
+| Gray 50 | `#F9FAFB` | Table headers, hover backgrounds |
+| Gray 100 | `#F3F4F6` | Toggle backgrounds, chip fills |
+| Near-white | `#fafbfc` | Calendar/table subtle surface |
+| Dark shell | `#0a0a0b` | ArivuLayout dark sidebar background |
+
+### Status colors
+| Role | Hex | Usage |
+|---|---|---|
+| Status Red | `#B7131A` | Error, silent/inactive indicators |
+| Status Green | `#16A34A` | Success, healthy/active indicators |
+| Status Amber | `#F59E0B` | Warning, moderate indicators |
+| Dark Amber | `#B77224` | Active classification badge text (on amber-tint bg) |
+
+### Status tint companions
+Light tint backgrounds (50-level) and borders (200-level) derived from status colors are approved — e.g. `#f0fdf4` / `#bbf7d0` (green), `#fffbeb` / `#fde68a` (amber), `#fef2f2` / `#fecaca` (red). Teal tints `#e8f5f2`, `#d4e7cf`, `#f0faf8` are also approved for icon backgrounds and selected states. Amber tint `#f9e9cc` approved for active badge backgrounds.
+
+rgba() opacity variants of any approved color are always allowed.
 
 ## Typography
 - Font: **Noto Sans** (all custom UI); Roboto (UX4G components — never override)
