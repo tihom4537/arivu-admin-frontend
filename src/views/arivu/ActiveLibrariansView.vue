@@ -1,12 +1,45 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { storeToRefs } from 'pinia'
+import { Doughnut } from '@/lib/charts'
+import TrendIndicator from '@/components/arivu/TrendIndicator.vue'
 import ActivityOverTime from '@/components/arivu/ActivityOverTime.vue'
+import LibrarianClassification from '@/components/arivu/LibrarianClassification.vue'
 import MoreDetailsLink from '@/components/arivu/MoreDetailsLink.vue'
 import { useArivuUiStore } from '@/stores/arivu-ui'
 
 const arivuUi = useArivuUiStore()
 const { isSidebarCollapsed } = storeToRefs(arivuUi)
+
+const selectedMonth = ref('Apr 2026')
+const monthOptions = ['Apr 2026', 'Mar 2026', 'Feb 2026', 'Jan 2026', 'Dec 2025', 'Nov 2025']
+const showMonthDropdown = ref(false)
+
+function onDocClick(e: MouseEvent) {
+  if (!(e.target as HTMLElement).closest('.al-month-chip')) showMonthDropdown.value = false
+}
+onMounted(() => document.addEventListener('click', onDocClick))
+onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
+
+const donutData = {
+  labels: ['Power Users', 'Active', 'Silent'],
+  datasets: [{
+    data: [24, 38, 13],
+    backgroundColor: ['#075e54', '#f59e0b', '#b7131a'],
+    borderWidth: 0,
+    hoverOffset: 4,
+  }],
+}
+
+const donutOptions = {
+  responsive: true,
+  maintainAspectRatio: false,
+  cutout: '65%',
+  plugins: {
+    legend: { display: false },
+    tooltip: { enabled: false },
+  },
+}
 
 const navItems = [
   { icon: '📅', label: 'Monthly Circulars',   hasDot: true  },
@@ -178,15 +211,15 @@ function classificationColor(c: Classification): string {
 
     <!-- Header -->
     <div class="al-header">
-      <div class="al-header__logo">
+      <RouterLink to="/arivu" class="al-header__logo" style="text-decoration:none;">
         <div class="al-header__logo-icon">W</div>
         <div class="al-header__logo-text">
           <span class="al-header__logo-title">Arivu Mitra</span>
           <span class="al-header__logo-sub">Admin Dashboard</span>
         </div>
-      </div>
+      </RouterLink>
       <nav class="al-header__nav">
-        <span class="al-header__nav-link">Home</span>
+        <RouterLink to="/arivu" class="al-header__nav-link" style="text-decoration:none;">Home</RouterLink>
         <span class="al-header__nav-link">Settings</span>
         <span class="al-header__nav-link">Contact</span>
         <span class="al-header__nav-link">Help</span>
@@ -204,7 +237,7 @@ function classificationColor(c: Classification): string {
       <!-- Sidebar -->
       <aside class="al-sidebar" :class="{ 'al-sidebar--collapsed': isSidebarCollapsed }">
         <div class="al-sidebar__header">
-          <span v-if="!isSidebarCollapsed" class="al-sidebar__header-title">Menu</span>
+          <span v-if="!isSidebarCollapsed" class="al-sidebar__header-title">MENU</span>
           <button class="al-sidebar__toggle" @click="arivuUi.toggleSidebar()">
             <span class="material-icons" style="font-size:22px;line-height:1;">{{ isSidebarCollapsed ? 'chevron_right' : 'chevron_left' }}</span>
           </button>
@@ -252,62 +285,93 @@ function classificationColor(c: Classification): string {
               <span class="al-title-row__heading">Active Librarians</span>
             </div>
             <div class="al-spacer"></div>
-            <div class="al-month-chip">
-              <span class="al-month-chip__label">April 2026</span>
+            <div class="al-month-chip" @click.stop="showMonthDropdown = !showMonthDropdown">
+              <span class="al-month-chip__label">{{ selectedMonth }}</span>
               <span class="material-icons al-month-chip__icon">expand_more</span>
+              <div v-if="showMonthDropdown" class="al-month-dropdown" @click.stop>
+                <div
+                  v-for="opt in monthOptions"
+                  :key="opt"
+                  class="al-month-dropdown__item"
+                  :class="{ 'al-month-dropdown__item--active': opt === selectedMonth }"
+                  @click.stop="selectedMonth = opt; showMonthDropdown = false"
+                >{{ opt }}</div>
+              </div>
             </div>
           </div>
 
-          <!-- Stats bar -->
-          <div class="al-stats-bar">
-            <div class="al-stat al-stat--border">
-              <span class="al-stat__value al-stat__value--dark">90</span>
-              <span class="al-stat__label">Total Enrolled</span>
-              <span class="al-stat__sub">librarians</span>
+          <!-- Two-column stats panel -->
+          <div class="al-stats-panel">
+
+            <!-- Left: messaging metrics -->
+            <div class="al-stats-left">
+              <div class="al-metric">
+                <span class="al-metric__label">Messages / week per librarian (average)</span>
+                <span class="al-metric__value">18</span>
+              </div>
+              <div class="al-metric-divider"></div>
+              <div class="al-metric">
+                <span class="al-metric__label">Avg messages per librarian (this week)</span>
+                <span class="al-metric__value">22</span>
+                <TrendIndicator :percentage="14" direction="up" label="vs last week" />
+              </div>
             </div>
-            <div class="al-stat al-stat--border">
-              <span class="al-stat__value al-stat__value--teal">65</span>
-              <span class="al-stat__label">Active</span>
-              <span class="al-stat__sub">72% this month</span>
+
+            <!-- Right: donut chart -->
+            <div class="al-stats-right">
+              <div class="al-donut-area">
+                <div class="al-donut-wrap">
+                  <Doughnut :data="donutData" :options="donutOptions" />
+                </div>
+                <div class="al-donut-legend">
+                  <div class="al-legend-item">
+                    <span class="al-legend-dot" style="background:#b7131a;"></span>
+                    <div class="al-legend-text">
+                      <span class="al-legend-pct">14%</span>
+                      <span class="al-legend-name">Silent</span>
+                      <span class="al-legend-count">13 librarians</span>
+                    </div>
+                  </div>
+                  <div class="al-legend-item">
+                    <span class="al-legend-dot" style="background:#f59e0b;"></span>
+                    <div class="al-legend-text">
+                      <span class="al-legend-pct">42%</span>
+                      <span class="al-legend-name">Active</span>
+                      <span class="al-legend-count">38 librarians</span>
+                    </div>
+                  </div>
+                  <div class="al-legend-item">
+                    <span class="al-legend-dot" style="background:#075e54;"></span>
+                    <div class="al-legend-text">
+                      <span class="al-legend-pct">27%</span>
+                      <span class="al-legend-name">Power Users</span>
+                      <span class="al-legend-count">24 librarians</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="al-donut-totals">
+                Total librarians: 90&nbsp;&nbsp;|&nbsp;&nbsp;Power: 24&nbsp;&nbsp;|&nbsp;&nbsp;Active: 38&nbsp;&nbsp;|&nbsp;&nbsp;Silent: 13
+              </div>
             </div>
-            <div class="al-stat al-stat--border">
-              <span class="al-stat__value al-stat__value--green">72 %</span>
-              <span class="al-stat__label">Active Usage</span>
-            </div>
-            <div class="al-stat al-stat--border">
-              <span class="al-stat__value al-stat__value--dark">25</span>
-              <span class="al-stat__label">Silent Users</span>
-              <span class="al-stat__sub">28% no activity</span>
-            </div>
-            <div class="al-stat al-stat--border">
-              <span class="al-stat__value al-stat__value--red">28 %</span>
-              <span class="al-stat__label">Inactive Rate</span>
-            </div>
-            <div class="al-stat al-stat--border">
-              <span class="al-stat__value al-stat__value--dark">18</span>
-              <span class="al-stat__label">Avg Msgs/Week</span>
-              <span class="al-stat__sub">per librarian</span>
-            </div>
-            <div class="al-stat">
-              <span class="al-stat__value al-stat__value--teal">12</span>
-              <span class="al-stat__label">Power Users</span>
-              <span class="al-stat__sub">top tier</span>
-            </div>
+
           </div>
         </div>
 
         <!-- Activity Over Time -->
         <ActivityOverTime context="All Librarians" :trendPct="5" :trendUp="true" />
 
+        <!-- Librarian Classification -->
+        <LibrarianClassification context="All Librarians" />
+
         <!-- Librarians table -->
         <div class="al-table-card">
           <div class="al-table-card__header">
             <div class="al-table-card__titles">
-              <span class="al-table-card__title">All Librarians</span>
+              <span class="al-table-card__title">Library Supervisors</span>
               <span class="al-table-card__sub">Pilot cohort — 90 enrolled librarians</span>
             </div>
             <div class="al-spacer"></div>
-            <span class="al-table-card__hint">Click any row to view profile →</span>
           </div>
 
           <table class="al-table">
@@ -447,7 +511,7 @@ function classificationColor(c: Classification): string {
   display: flex; align-items: center; justify-content: space-between;
   padding: 10px 4px; border-bottom: 1px solid #e5e7eb; margin-bottom: 4px; flex-shrink: 0;
 }
-.al-sidebar__header-title { color: #757575; font-size: 14px; font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase; }
+.al-sidebar__header-title { color: #212121; font-size: 14px; font-weight: 500; }
 .al-sidebar__toggle { border: none; background: transparent; cursor: pointer; color: #757575; font-size: 18px; }
 .al-sidebar__toggle:hover { color: #212121; }
 .al-sidebar__item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; cursor: pointer; }
@@ -498,30 +562,70 @@ function classificationColor(c: Classification): string {
 .al-health-badge__label { color: #16a34a; font-size: 14px; font-weight: 600; white-space: nowrap; }
 
 .al-month-chip {
+  position: relative;
   display: flex; align-items: center; gap: 4px;
   border: 1px solid #c6c6c6; border-radius: 8px; padding: 6px 8px 6px 12px; cursor: pointer; flex-shrink: 0;
 }
 .al-month-chip:hover { background: #f9fafb; }
 .al-month-chip__label { color: #212121; font-size: 14px; }
 .al-month-chip__icon  { font-size: 18px; line-height: 1; color: #212121; }
+.al-month-dropdown {
+  position: absolute; top: calc(100% + 4px); right: 0; z-index: 50;
+  background: white; border: 1px solid #e5e7eb; border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1); min-width: 130px; overflow: hidden;
+}
+.al-month-dropdown__item {
+  padding: 8px 14px; font-size: 14px; color: #212121; cursor: pointer;
+}
+.al-month-dropdown__item:hover { background: #f9fafb; }
+.al-month-dropdown__item--active { color: #075e54; font-weight: 600; background: #f0faf8; }
 
-/* Stats bar */
-.al-stats-bar {
-  background: white; border-radius: 0 0 8px 8px; display: flex;
+/* Two-column stats panel */
+.al-stats-panel {
+  background: white; border-radius: 0 0 8px 8px;
   box-shadow: 0 1px 3px 0 rgba(0,0,0,0.06);
+  display: flex; min-height: 140px;
 }
-.al-stat {
-  flex: 1 0 0; min-width: 0;
-  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 16px;
+
+/* Left column */
+.al-stats-left {
+  flex: 0 0 38%; border-right: 1px solid #e5e7eb;
+  display: flex; flex-direction: column; justify-content: center;
+  gap: 0; padding: 20px 24px;
 }
-.al-stat--border { border-right: 1px solid #e5e7eb; }
-.al-stat__value          { font-size: 20px; font-weight: 700; line-height: 1; }
-.al-stat__value--dark    { color: #212121; }
-.al-stat__value--teal    { color: #075e54; }
-.al-stat__value--green   { color: #16a34a; }
-.al-stat__value--red     { color: #b7131a; }
-.al-stat__label { color: #757575; font-size: 14px; font-weight: 500; text-align: center; }
-.al-stat__sub   { color: #757575; font-size: 14px; text-align: center; }
+.al-metric { display: flex; flex-direction: column; gap: 4px; }
+.al-metric__label { color: #757575; font-size: 14px; font-weight: 500; }
+.al-metric__value { color: #212121; font-size: 28px; font-weight: 700; line-height: 1.1; }
+.al-metric-divider { height: 1px; background: #e5e7eb; margin: 14px 0; }
+
+/* Right column */
+.al-stats-right {
+  flex: 1 1 0; min-width: 0;
+  display: flex; flex-direction: column; padding: 16px 20px 12px;
+}
+.al-donut-area {
+  display: flex; align-items: center; gap: 20px; flex: 1 1 0;
+}
+.al-donut-wrap { width: 110px; height: 110px; flex-shrink: 0; }
+.al-donut-legend {
+  display: flex; flex-direction: column; gap: 10px; flex: 1 1 0;
+}
+.al-legend-item {
+  display: flex; align-items: center; gap: 10px;
+}
+.al-legend-dot {
+  width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0;
+}
+.al-legend-text {
+  display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+}
+.al-legend-pct   { font-size: 20px; font-weight: 700; color: #212121; line-height: 1; }
+.al-legend-name  { font-size: 14px; font-weight: 600; color: #212121; }
+.al-legend-count { font-size: 14px; color: #757575; }
+.al-donut-totals {
+  font-size: 13px; color: #757575; font-weight: 500;
+  border-top: 1px solid #e5e7eb; margin-top: 10px; padding-top: 8px;
+}
 
 /* ── Table card ───────────────────────────────────────────────────── */
 .al-table-card {
@@ -536,7 +640,6 @@ function classificationColor(c: Classification): string {
 .al-table-card__titles { display: flex; flex-direction: column; gap: 2px; }
 .al-table-card__title  { color: #212121; font-size: 14px; font-weight: 700; }
 .al-table-card__sub    { color: #757575; font-size: 14px; }
-.al-table-card__hint   { color: #075e54; font-size: 14px; font-weight: 500; flex-shrink: 0; }
 
 .al-table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .al-table__head-row { background: #f9fafb; }
@@ -545,7 +648,7 @@ function classificationColor(c: Classification): string {
   padding: 8px 12px; border-bottom: 1px solid #e5e7eb; white-space: nowrap;
 }
 .al-table__th--name { width: 200px; }
-.al-table__th--num  { text-align: right; }
+.al-table__th--num  { text-align: center; }
 
 .al-table__row {
   border-bottom: 1px solid #e5e7eb; cursor: pointer; transition: background 0.1s;
@@ -557,7 +660,7 @@ function classificationColor(c: Classification): string {
 .al-table__td--name   { display: flex; align-items: center; gap: 8px; }
 .al-table__td--gp     { color: #757575; font-size: 14px; }
 .al-table__td--muted  { color: #757575; }
-.al-table__td--num    { text-align: right; }
+.al-table__td--num    { text-align: center; }
 
 .al-avatar {
   width: 30px; height: 30px; border-radius: 50%;

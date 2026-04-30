@@ -14,6 +14,7 @@ const props = withDefaults(defineProps<{
   height?: number
   stacked?: boolean
   options?: Partial<ChartOptions<'bar'>>
+  plugins?: any[]
 }>(), {
   height: 240,
   stacked: false,
@@ -40,13 +41,13 @@ const baseOptions = computed<ChartOptions<'bar'>>(() => ({
     x: {
       stacked: props.stacked,
       grid: { display: false },
-      ticks: { color: '#757575', font: { size: 11, family: 'Noto Sans, sans-serif' } },
+      ticks: { color: '#212121', font: { size: 11, family: 'Noto Sans, sans-serif' } },
       border: { display: false },
     },
     y: {
       stacked: props.stacked,
       grid: { color: 'rgba(229,231,235,0.6)' },
-      ticks: { color: '#757575', font: { size: 11, family: 'Noto Sans, sans-serif' } },
+      ticks: { color: '#212121', font: { size: 11, family: 'Noto Sans, sans-serif' } },
       border: { display: false },
     },
   },
@@ -72,7 +73,7 @@ const mergedOptions = computed<ChartOptions<'bar'>>(() => ({
       class="bar-chart-inner"
       :style="{ minWidth: `${minInnerWidth}px`, height: `${height}px` }"
     >
-      <Bar :data="chartData" :options="mergedOptions" />
+      <Bar :data="chartData" :options="mergedOptions" :plugins="props.plugins ?? []" />
     </div>
   </div>
 </template>

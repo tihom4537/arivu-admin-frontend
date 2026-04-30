@@ -78,26 +78,25 @@ const periodLabel = computed(() => ({
           <span class="asc-title">Activity Submission Consistency</span>
           <span class="asc-subtitle">No. of librarians by activities submitted · {{ periodLabel }}</span>
         </div>
-        <div class="asc-period-wrap">
-          <select v-model="period" class="asc-period-select">
-            <option value="this-week">This week</option>
-            <option value="last-week">Last week</option>
-            <option value="1-month">This month</option>
-            <option value="3-months">Last 3 months</option>
-            <option value="custom">Custom</option>
-          </select>
-          <svg class="asc-period-caret" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M7 10l5 5 5-5z"/>
-          </svg>
+        <div class="asc-dropdown-col">
+          <div class="asc-period-wrap">
+            <select v-model="period" class="asc-period-select">
+              <option value="this-week">This week</option>
+              <option value="last-week">Last week</option>
+              <option value="1-month">This month</option>
+              <option value="3-months">Last 3 months</option>
+              <option value="custom">Custom</option>
+            </select>
+            <svg class="asc-period-caret" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M7 10l5 5 5-5z"/>
+            </svg>
+          </div>
+          <div v-if="period === 'custom'" class="asc-date-row">
+            <input type="date" v-model="dateFrom" class="asc-date-input" :max="dateTo || undefined" />
+            <span class="asc-date-dash">—</span>
+            <input type="date" v-model="dateTo"   class="asc-date-input" :min="dateFrom || undefined" />
+          </div>
         </div>
-      </div>
-
-      <!-- Custom date row -->
-      <div v-if="period === 'custom'" class="asc-date-row">
-        <span class="asc-date-row__label">Date range:</span>
-        <input type="date" v-model="dateFrom" class="asc-date-input" :max="dateTo || undefined" />
-        <span class="asc-date-dash">—</span>
-        <input type="date" v-model="dateTo"   class="asc-date-input" :min="dateFrom || undefined" />
       </div>
     </div>
 
@@ -106,14 +105,26 @@ const periodLabel = computed(() => ({
 
       <!-- Chart column -->
       <div class="asc-chart-col">
-        <div class="asc-y-label">No. of librarians ↓</div>
-        <BarChart
-          :labels="X_LABELS"
-          :datasets="[dataset]"
-          :stacked="false"
-          :height="210"
-        />
-        <div class="asc-x-label">No. of activities →</div>
+        <div class="asc-chart-row">
+          <div class="asc-y-axis">
+            <div class="asc-y-arrowhead"></div>
+            <div class="asc-y-line"></div>
+            <span class="asc-y-text">No. of librarians</span>
+          </div>
+          <div class="asc-chart-inner">
+            <BarChart
+              :labels="X_LABELS"
+              :datasets="[dataset]"
+              :stacked="false"
+              :height="210"
+            />
+          </div>
+        </div>
+        <div class="asc-x-axis">
+          <span class="asc-x-text">No. of activities</span>
+          <div class="asc-x-line"></div>
+          <div class="asc-x-arrowhead"></div>
+        </div>
         <!-- Colour legend -->
         <div class="asc-legend">
           <div class="asc-legend-item">
@@ -177,9 +188,15 @@ const periodLabel = computed(() => ({
   display: flex;
   align-items: flex-start;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 80px;
 }
-.asc-header__meta { display: flex; flex-direction: column; gap: 3px; flex: 1; }
+.asc-header__meta { display: flex; flex-direction: column; gap: 3px; }
+.asc-dropdown-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
 .asc-title    { color: #212121; font-size: 14px; font-weight: 700; }
 .asc-subtitle { color: #757575; font-size: 14px; }
 
@@ -217,7 +234,6 @@ const periodLabel = computed(() => ({
 
 /* Date row */
 .asc-date-row { display: flex; align-items: center; gap: 8px; }
-.asc-date-row__label { color: #757575; font-size: 14px; flex-shrink: 0; }
 .asc-date-input {
   border: 1px solid #c6c6c6;
   border-radius: 8px;
@@ -249,17 +265,16 @@ const periodLabel = computed(() => ({
   padding-right: 16px;
   border-right: 1px solid #e5e7eb;
 }
-.asc-y-label {
-  color: #9ca3af;
-  font-size: 12px;
-  padding-left: 4px;
-}
-.asc-x-label {
-  color: #9ca3af;
-  font-size: 12px;
-  text-align: right;
-  padding-right: 4px;
-}
+.asc-chart-row { display: flex; align-items: stretch; gap: 4px; }
+.asc-y-axis { display: flex; flex-direction: column; align-items: center; width: 24px; flex-shrink: 0; }
+.asc-y-arrowhead { width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 8px solid #212121; flex-shrink: 0; }
+.asc-y-line { flex: 1; width: 1.5px; background: #212121; }
+.asc-y-text { font-size: 12px; font-weight: 500; color: #212121; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; flex-shrink: 0; padding-bottom: 4px; }
+.asc-chart-inner { flex: 1; min-width: 0; }
+.asc-x-axis { display: flex; align-items: center; gap: 6px; padding-left: 28px; padding-top: 4px; }
+.asc-x-text { font-size: 12px; font-weight: 500; color: #212121; flex-shrink: 0; }
+.asc-x-line { flex: 1; height: 1.5px; background: #212121; }
+.asc-x-arrowhead { width: 0; height: 0; border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-left: 8px solid #212121; flex-shrink: 0; }
 
 /* Legend */
 .asc-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; padding-left: 4px; }

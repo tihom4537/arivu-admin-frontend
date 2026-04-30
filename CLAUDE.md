@@ -140,3 +140,48 @@ Common icon mappings:
 - Library: **Vue-Chartjs**
 - Color order: `#075E54` → `#34B7F1` → `#25D366` → UX4G greys
 - Match Figma exactly — no added animations, tooltips, or redesigns
+
+### Chart Axis Label Standards (ALL graphs/charts)
+Every chart must show axis labels with long CSS arrows that span the full axis length:
+
+**Y-axis** — narrow vertical strip (24px wide) to the LEFT of the chart:
+```html
+<div class="[p]-chart-row">
+  <div class="[p]-y-axis">
+    <div class="[p]-y-arrowhead"></div>   <!-- CSS triangle pointing up -->
+    <div class="[p]-y-line"></div>         <!-- flex:1 vertical line -->
+    <span class="[p]-y-text">Label</span> <!-- rotated text at bottom -->
+  </div>
+  <div class="[p]-chart-col"><Chart .../></div>
+</div>
+```
+
+**X-axis** — full-width row BELOW the chart:
+```html
+<div class="[p]-x-axis">
+  <span class="[p]-x-text">Label</span>
+  <div class="[p]-x-line"></div>       <!-- flex:1 horizontal line -->
+  <div class="[p]-x-arrowhead"></div>  <!-- CSS triangle pointing right -->
+</div>
+```
+
+**CSS pattern** (replace `[p]` with component prefix):
+```css
+.[p]-chart-row { display: flex; align-items: stretch; gap: 4px; }
+.[p]-y-axis { display: flex; flex-direction: column; align-items: center; width: 24px; flex-shrink: 0; }
+.[p]-y-arrowhead { width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 8px solid #212121; flex-shrink: 0; }
+.[p]-y-line { flex: 1; width: 1.5px; background: #212121; }
+.[p]-y-text { font-size: 12px; font-weight: 500; color: #212121; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; flex-shrink: 0; padding-bottom: 4px; }
+.[p]-chart-col { flex: 1; min-width: 0; }
+.[p]-x-axis { display: flex; align-items: center; gap: 6px; padding-left: 28px; padding-top: 4px; padding-bottom: 8px; }
+.[p]-x-text { font-size: 12px; font-weight: 500; color: #212121; flex-shrink: 0; }
+.[p]-x-line { flex: 1; height: 1.5px; background: #212121; }
+.[p]-x-arrowhead { width: 0; height: 0; border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-left: 8px solid #212121; flex-shrink: 0; }
+```
+
+- Label color: `#212121` (near-black, NOT grey)
+- Label font-size: min **12px**, font-weight 500
+- Chart tick (number) color: `#212121` — set in `BarChart.vue` and `LineChart.vue` base options
+- Never use Material Icons or unicode arrows for axis arrows — use CSS border triangles + flex lines
+- The canvas container (`[p]-canvas`) sets `gap: 0` and wraps `[p]-chart-row` + `[p]-x-axis`
+- X-axis row uses `padding-left: 28px` to align with chart col (24px y-axis + 4px gap)

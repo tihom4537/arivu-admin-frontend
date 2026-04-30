@@ -3,6 +3,7 @@ import { ref, computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRoute, useRouter } from 'vue-router'
 import ActivityOverTime from '@/components/arivu/ActivityOverTime.vue'
+import LibrarianClassification from '@/components/arivu/LibrarianClassification.vue'
 import MoreDetailsLink from '@/components/arivu/MoreDetailsLink.vue'
 import { useArivuUiStore } from '@/stores/arivu-ui'
 
@@ -104,15 +105,15 @@ function goBack() { router.back() }
 
     <!-- Header -->
     <div class="tv-header">
-      <div class="tv-header__logo">
+      <RouterLink to="/arivu" class="tv-header__logo" style="text-decoration:none;">
         <div class="tv-header__logo-icon">W</div>
         <div class="tv-header__logo-text">
           <span class="tv-header__logo-title">Arivu Mitra</span>
           <span class="tv-header__logo-sub">Admin Dashboard</span>
         </div>
-      </div>
+      </RouterLink>
       <nav class="tv-header__nav">
-        <span class="tv-header__nav-link">Home</span>
+        <RouterLink to="/arivu" class="tv-header__nav-link" style="text-decoration:none;">Home</RouterLink>
         <span class="tv-header__nav-link">Settings</span>
         <span class="tv-header__nav-link">Contact</span>
         <span class="tv-header__nav-link">Help</span>
@@ -130,7 +131,7 @@ function goBack() { router.back() }
       <!-- Sidebar -->
       <aside class="tv-sidebar" :class="{ 'tv-sidebar--collapsed': isSidebarCollapsed }">
         <div class="tv-sidebar__header">
-          <span v-if="!isSidebarCollapsed" class="tv-sidebar__header-title">Menu</span>
+          <span v-if="!isSidebarCollapsed" class="tv-sidebar__header-title">MENU</span>
           <button class="tv-sidebar__toggle" @click="arivuUi.toggleSidebar()">
             <span class="material-icons" style="font-size:22px;line-height:1;">{{ isSidebarCollapsed ? 'chevron_right' : 'chevron_left' }}</span>
           </button>
@@ -226,6 +227,7 @@ function goBack() { router.back() }
 
         <!-- Activity Over Time -->
         <ActivityOverTime :context="`${talukName} Taluk`" :trendPct="5" :trendUp="true" />
+        <LibrarianClassification :context="`${talukName} Taluk`" />
 
         <!-- Library Supervisors table -->
         <div class="tv-table-card">
@@ -235,7 +237,6 @@ function goBack() { router.back() }
               <span class="tv-table-card__sub">Librarian activity details</span>
             </div>
             <div class="tv-spacer"></div>
-            <span class="tv-table-card__hint">Click any row to view profile →</span>
           </div>
 
           <table class="tv-table">
@@ -375,7 +376,7 @@ function goBack() { router.back() }
   display: flex; align-items: center; justify-content: space-between;
   padding: 10px 4px; border-bottom: 1px solid #e5e7eb; margin-bottom: 4px; flex-shrink: 0;
 }
-.tv-sidebar__header-title { color: #757575; font-size: 14px; font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase; }
+.tv-sidebar__header-title { color: #212121; font-size: 14px; font-weight: 500; }
 .tv-sidebar__toggle { border: none; background: transparent; cursor: pointer; color: #757575; font-size: 18px; }
 .tv-sidebar__toggle:hover { color: #212121; }
 .tv-sidebar__item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; cursor: pointer; }
@@ -527,7 +528,6 @@ function goBack() { router.back() }
 .tv-table-card__titles { display: flex; flex-direction: column; gap: 2px; }
 .tv-table-card__title  { color: #212121; font-size: 14px; font-weight: 700; }
 .tv-table-card__sub    { color: #757575; font-size: 14px; }
-.tv-table-card__hint   { color: #075e54; font-size: 14px; font-weight: 500; flex-shrink: 0; }
 
 .tv-table {
   width: 100%; border-collapse: collapse; font-size: 14px;
@@ -538,7 +538,7 @@ function goBack() { router.back() }
   padding: 8px 12px; border-bottom: 1px solid #e5e7eb; white-space: nowrap;
 }
 .tv-table__th--name { width: 200px; }
-.tv-table__th--num  { text-align: right; }
+.tv-table__th--num  { text-align: center; }
 
 .tv-table__row {
   border-bottom: 1px solid #e5e7eb; cursor: pointer; transition: background 0.1s;
@@ -550,7 +550,7 @@ function goBack() { router.back() }
 .tv-table__td--name   { display: flex; align-items: center; gap: 8px; }
 .tv-table__td--gp     { color: #757575; font-size: 14px; }
 .tv-table__td--muted  { color: #757575; }
-.tv-table__td--num    { text-align: right; }
+.tv-table__td--num    { text-align: center; }
 
 .tv-avatar {
   width: 30px; height: 30px; border-radius: 50%;

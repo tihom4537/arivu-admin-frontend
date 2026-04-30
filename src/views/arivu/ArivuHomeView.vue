@@ -1,9 +1,12 @@
 <script setup lang="ts">
+import { ref, computed } from 'vue'
 import { storeToRefs } from 'pinia'
+import { useRouter } from 'vue-router'
 import MetricCard from '@/components/arivu/MetricCard.vue'
 import LineChart from '@/components/charts/LineChart.vue'
 import { useArivuUiStore } from '@/stores/arivu-ui'
 
+const router = useRouter()
 const arivuUi = useArivuUiStore()
 const { isSidebarCollapsed } = storeToRefs(arivuUi)
 
@@ -28,7 +31,7 @@ const metricCards = [
     trend: 12,
     trendLabel: 'growth from last month',
     trendDirection: 'up' as const,
-    icon: 'perm_media',
+    icon: 'schedule',
     iconBg: 'bg-[#e8f5f2]',
     iconColor: 'text-[#075e54]',
     detailsRoute: '/arivu/active-librarians',
@@ -40,7 +43,7 @@ const metricCards = [
     trend: 12,
     trendLabel: 'growth from last month',
     trendDirection: 'up' as const,
-    icon: 'perm_media',
+    icon: 'show_chart',
     iconBg: 'bg-[#e8f5f2]',
     iconColor: 'text-[#075e54]',
     detailsRoute: '/arivu/submitted-activities',
@@ -52,39 +55,56 @@ const metricCards = [
     trend: 12,
     trendLabel: 'growth from last month',
     trendDirection: 'up' as const,
-    icon: 'perm_media',
+    icon: 'chat',
     iconBg: 'bg-[#e8f5f2]',
     iconColor: 'text-[#075e54]',
     detailsRoute: '/arivu/sessions-usage',
   },
 ]
 
-const chartLabels = ['Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr']
+type ChartMetric = 'librarians' | 'activities' | 'sessions'
+const activeChartMetric = ref<ChartMetric>('librarians')
 
-const chartDatasets = [
-  {
-    label: 'Active Librarians',
-    data: [38, 42, 45, 48, 51, 54],
+const chartToggles: { key: ChartMetric; label: string }[] = [
+  { key: 'librarians', label: 'Active Librarians' },
+  { key: 'activities', label: 'Activities Submitted' },
+  { key: 'sessions',   label: 'Chat Sessions' },
+]
+
+const chartLabels = ['May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr']
+
+const CHART_DATA: Record<ChartMetric, { data: number[]; borderColor: string; backgroundColor: string }> = {
+  librarians: {
+    data: [42, 45, 47, 44, 48, 50, 49, 52, 50, 53, 51, 54],
     borderColor: '#075e54',
     backgroundColor: 'rgba(7,94,84,0.08)',
-    borderWidth: 2,
-    pointBackgroundColor: '#075e54',
-    pointRadius: 4,
-    tension: 0.3,
-    fill: true,
   },
-  {
-    label: 'Activities',
-    data: [30, 36, 40, 38, 44, 50],
+  activities: {
+    data: [380, 420, 395, 440, 460, 490, 430, 510, 480, 520, 505, 540],
     borderColor: '#34b7f1',
     backgroundColor: 'rgba(52,183,241,0.06)',
+  },
+  sessions: {
+    data: [2800, 3100, 2950, 3200, 3400, 3600, 3300, 3700, 3500, 3800, 3900, 4000],
+    borderColor: '#25d366',
+    backgroundColor: 'rgba(37,211,102,0.06)',
+  },
+}
+
+const chartDatasets = computed(() => {
+  const d = CHART_DATA[activeChartMetric.value]
+  return [{
+    label: chartToggles.find(t => t.key === activeChartMetric.value)!.label,
+    data: d.data,
+    borderColor: d.borderColor,
+    backgroundColor: d.backgroundColor,
     borderWidth: 2,
-    pointBackgroundColor: '#34b7f1',
+    pointBackgroundColor: d.borderColor,
     pointRadius: 4,
     tension: 0.3,
     fill: true,
-  },
-]
+  }]
+})
 </script>
 
 <template>
@@ -119,15 +139,15 @@ const chartDatasets = [
 
     <!-- Header -->
     <div class="ah-header">
-      <div class="ah-header__logo">
+      <RouterLink to="/arivu" class="ah-header__logo" style="text-decoration:none;">
         <div class="ah-header__logo-icon">W</div>
         <div class="ah-header__logo-text">
           <span class="ah-header__logo-title">Arivu Mitra</span>
           <span class="ah-header__logo-sub">Admin Dashboard</span>
         </div>
-      </div>
+      </RouterLink>
       <nav class="ah-header__nav">
-        <span class="ah-header__nav-link">Home</span>
+        <RouterLink to="/arivu" class="ah-header__nav-link" style="text-decoration:none;">Home</RouterLink>
         <span class="ah-header__nav-link">Settings</span>
         <span class="ah-header__nav-link">Contact</span>
         <span class="ah-header__nav-link">Help</span>
@@ -179,11 +199,14 @@ const chartDatasets = [
 
         <!-- 3 KPI Cards -->
         <div class="ah-cards-grid">
-          <MetricCard
+          <div
             v-for="card in metricCards"
             :key="card.label"
-            v-bind="card"
-          />
+            class="ah-card-wrapper"
+            @click="router.push(card.detailsRoute)"
+          >
+            <MetricCard v-bind="card" />
+          </div>
         </div>
 
         <!-- Content Area -->
@@ -231,25 +254,23 @@ const chartDatasets = [
 
           <!-- Progress chart card -->
           <div class="ah-chart-card">
-            <span class="ah-chart-card__title">PROGRESS OVER THE LAST 12 MONTHS</span>
+            <div class="ah-chart-card__header">
+              <span class="ah-chart-card__title">PROGRESS OVER THE LAST 12 MONTHS</span>
+              <div class="ah-chart-toggles">
+                <button
+                  v-for="t in chartToggles"
+                  :key="t.key"
+                  class="ah-chart-toggle"
+                  :class="{ 'ah-chart-toggle--active': activeChartMetric === t.key }"
+                  @click="activeChartMetric = t.key"
+                >{{ t.label }}</button>
+              </div>
+            </div>
             <LineChart
               :labels="chartLabels"
               :datasets="chartDatasets"
               :height="220"
             />
-            <div class="ah-chart-legend">
-              <div
-                v-for="ds in chartDatasets"
-                :key="ds.label"
-                class="ah-chart-legend__item"
-              >
-                <span
-                  class="ah-chart-legend__dot"
-                  :style="{ background: ds.borderColor as string }"
-                ></span>
-                <span class="ah-chart-legend__label">{{ ds.label }}</span>
-              </div>
-            </div>
           </div>
 
         </div>
@@ -327,12 +348,12 @@ const chartDatasets = [
   padding: 0 4px 12px 4px; margin-bottom: 4px; border-bottom: 1px solid #e5e7eb;
 }
 .ah-sidebar--collapsed .ah-sidebar__menu-header { justify-content: center; }
-.ah-sidebar__menu-label { color: #9ca3af; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; }
+.ah-sidebar__menu-label { color: #212121; font-size: 14px; font-weight: 500; }
 .ah-sidebar__toggle {
-  background: none; border: 1px solid #e5e7eb; cursor: pointer; padding: 2px 6px;
-  color: #757575; border-radius: 4px; font-size: 18px; line-height: 1;
+  background: none; border: none; cursor: pointer; padding: 2px;
+  color: #757575; font-size: 18px; line-height: 1;
 }
-.ah-sidebar__toggle:hover { background: #e5e7eb; color: #075e54; border-color: #c6c6c6; }
+.ah-sidebar__toggle:hover { color: #212121; }
 .ah-sidebar__item {
   display: flex; align-items: center; gap: 10px;
   padding: 10px 12px; border-radius: 8px; cursor: pointer;
@@ -360,6 +381,16 @@ const chartDatasets = [
   gap: 20px;
   flex-shrink: 0;
 }
+.ah-card-wrapper {
+  cursor: pointer;
+  border-radius: 10px;
+  transition: box-shadow 0.15s, transform 0.15s;
+}
+.ah-card-wrapper:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.13);
+}
+.ah-card-wrapper:active { transform: translateY(0); }
 
 /* Content area — left panel + right chart */
 .ah-content-area {
@@ -418,21 +449,25 @@ const chartDatasets = [
   box-shadow: 0 2px 6px rgba(0,0,0,0.08);
   padding: 16px 20px;
   flex: 1 1 0; min-width: 0;
-  display: flex; flex-direction: column; gap: 24px;
+  display: flex; flex-direction: column; gap: 16px;
+}
+.ah-chart-card__header {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
 }
 .ah-chart-card__title {
-  font-size: 14px; font-weight: 500; color: black; text-transform: uppercase;
+  font-size: 14px; font-weight: 500; color: black; text-transform: uppercase; flex-shrink: 0;
 }
-.ah-chart-legend {
-  display: flex; gap: 24px; flex-wrap: wrap;
+.ah-chart-toggles {
+  display: flex; gap: 8px; flex-wrap: wrap;
 }
-.ah-chart-legend__item {
-  display: flex; align-items: center; gap: 8px;
+.ah-chart-toggle {
+  border: 1px solid #c6c6c6; border-radius: 20px;
+  background: white; color: #757575;
+  font-size: 13px; font-family: 'Noto Sans', sans-serif;
+  padding: 5px 14px; cursor: pointer; transition: all 0.15s; white-space: nowrap;
 }
-.ah-chart-legend__dot {
-  width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
-}
-.ah-chart-legend__label {
-  font-size: 14px; color: #757575;
+.ah-chart-toggle:hover { border-color: #075e54; color: #075e54; }
+.ah-chart-toggle--active {
+  background: #075e54; border-color: #075e54; color: white; font-weight: 600;
 }
 </style>

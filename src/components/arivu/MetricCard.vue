@@ -58,7 +58,7 @@ withDefaults(defineProps<{
     </div>
 
     <!-- Subtitle -->
-    <p class="text-sm text-[#757575]">{{ subtitle ?? 'coming soon' }}</p>
+    <p class="text-[16px] text-[#757575]">{{ subtitle ?? 'coming soon' }}</p>
 
     <!-- Trend -->
     <TrendIndicator

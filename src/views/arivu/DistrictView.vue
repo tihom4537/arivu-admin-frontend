@@ -4,6 +4,7 @@ import { storeToRefs } from 'pinia'
 import { useRoute, useRouter } from 'vue-router'
 import TalukCard from '@/components/arivu/TalukCard.vue'
 import ActivityOverTime from '@/components/arivu/ActivityOverTime.vue'
+import LibrarianClassification from '@/components/arivu/LibrarianClassification.vue'
 import { useArivuUiStore } from '@/stores/arivu-ui'
 
 const route = useRoute()
@@ -125,15 +126,15 @@ function goToTaluk(name: string) {
 
     <!-- ── App Header Bar ────────────────────────────────────────── -->
     <div class="dv-header">
-      <div class="dv-header__logo">
+      <RouterLink to="/arivu" class="dv-header__logo" style="text-decoration:none;">
         <div class="dv-header__logo-icon">W</div>
         <div class="dv-header__logo-text">
           <span class="dv-header__logo-title">Arivu Mitra</span>
           <span class="dv-header__logo-sub">Admin Dashboard</span>
         </div>
-      </div>
+      </RouterLink>
       <nav class="dv-header__nav">
-        <span class="dv-header__nav-link">Home</span>
+        <RouterLink to="/arivu" class="dv-header__nav-link" style="text-decoration:none;">Home</RouterLink>
         <span class="dv-header__nav-link">Settings</span>
         <span class="dv-header__nav-link">Contact</span>
         <span class="dv-header__nav-link">Help</span>
@@ -151,7 +152,7 @@ function goToTaluk(name: string) {
       <!-- Sidebar -->
       <aside class="dv-sidebar" :class="{ 'dv-sidebar--collapsed': isSidebarCollapsed }">
         <div class="dv-sidebar__header">
-          <span v-if="!isSidebarCollapsed" class="dv-sidebar__header-title">Menu</span>
+          <span v-if="!isSidebarCollapsed" class="dv-sidebar__header-title">MENU</span>
           <button class="dv-sidebar__toggle" :title="isSidebarCollapsed ? 'Expand' : 'Collapse'" @click="arivuUi.toggleSidebar()">
             <span class="material-icons" style="font-size:22px;line-height:1;">{{ isSidebarCollapsed ? 'chevron_right' : 'chevron_left' }}</span>
           </button>
@@ -293,6 +294,7 @@ function goToTaluk(name: string) {
 
             <!-- Activity Over Time -->
             <ActivityOverTime :context="`${districtName} District`" :trendPct="8" :trendUp="true" />
+            <LibrarianClassification :context="`${districtName} District`" />
 
             <!-- Taluk Distribution -->
             <div class="dv-taluk-section">
@@ -438,19 +440,17 @@ function goToTaluk(name: string) {
   margin-bottom: 4px;
   flex-shrink: 0;
 }
-.dv-sidebar__header-title { color: #757575; font-size: 14px; font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase; }
+.dv-sidebar__header-title { color: #212121; font-size: 14px; font-weight: 500; }
 .dv-sidebar__toggle {
-  border: 1px solid #e5e7eb;
-  background: #f3f4f6;
-  border-radius: 6px;
+  border: none;
+  background: transparent;
   cursor: pointer;
-  color: #212121;
-  font-size: 24px;
+  color: #757575;
+  font-size: 18px;
   line-height: 1;
-  padding: 4px 9px;
   flex-shrink: 0;
 }
-.dv-sidebar__toggle:hover { background: #e5e7eb; color: #075e54; border-color: #c6c6c6; }
+.dv-sidebar__toggle:hover { color: #212121; }
 
 .dv-sidebar__item {
   display: flex; align-items: center; gap: 10px;

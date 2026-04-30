@@ -21,11 +21,11 @@ const displayValue = computed(() =>
   <div class="flex items-center gap-1">
     <span
       class="material-icons shrink-0"
-      style="font-size:12px;line-height:1;"
+      style="font-size:14px;line-height:1;"
       :class="direction === 'down' ? 'text-red-500' : 'text-green-600'"
     >{{ direction === 'down' ? 'arrow_downward' : 'arrow_upward' }}</span>
     <span
-      class="text-[12px] font-medium whitespace-nowrap"
+      class="text-[14px] font-medium whitespace-nowrap"
       :class="direction === 'down' ? 'text-red-500' : 'text-green-600'"
     >
       {{ displayValue }} {{ label }}

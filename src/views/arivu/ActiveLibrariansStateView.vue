@@ -4,6 +4,7 @@ import { storeToRefs } from 'pinia'
 import { useRouter } from 'vue-router'
 import KarnatakaMap, { type DistrictStat } from '@/components/arivu/KarnatakaMap.vue'
 import ActivityOverTime from '@/components/arivu/ActivityOverTime.vue'
+import LibrarianClassification from '@/components/arivu/LibrarianClassification.vue'
 import { useArivuUiStore } from '@/stores/arivu-ui'
 
 const router = useRouter()
@@ -143,16 +144,16 @@ const listLabel = computed(() => activeMetricTab.value === 'power' ? 'TOP 20' : 
     <!-- ── App Header Bar ────────────────────────────────────────── -->
     <div class="als-header">
       <!-- Logo -->
-      <div class="als-header__logo">
+      <RouterLink to="/arivu" class="als-header__logo" style="text-decoration:none;">
         <div class="als-header__logo-icon">W</div>
         <div class="als-header__logo-text">
           <span class="als-header__logo-title">Arivu Mitra</span>
           <span class="als-header__logo-sub">Admin Dashboard</span>
         </div>
-      </div>
+      </RouterLink>
       <!-- Nav links -->
       <nav class="als-header__nav">
-        <span class="als-header__nav-link">Home</span>
+        <RouterLink to="/arivu" class="als-header__nav-link" style="text-decoration:none;">Home</RouterLink>
         <span class="als-header__nav-link">Settings</span>
         <span class="als-header__nav-link">Contact</span>
         <span class="als-header__nav-link">Help</span>
@@ -172,7 +173,7 @@ const listLabel = computed(() => activeMetricTab.value === 'power' ? 'TOP 20' : 
       <aside class="als-sidebar" :class="{ 'als-sidebar--collapsed': isSidebarCollapsed }">
         <!-- Sidebar header with toggle -->
         <div class="als-sidebar__header">
-          <span v-if="!isSidebarCollapsed" class="als-sidebar__header-title">Menu</span>
+          <span v-if="!isSidebarCollapsed" class="als-sidebar__header-title">MENU</span>
           <button class="als-sidebar__toggle" :title="isSidebarCollapsed ? 'Expand' : 'Collapse'" @click="arivuUi.toggleSidebar()">
             <span class="material-icons" style="font-size:22px;line-height:1;">{{ isSidebarCollapsed ? 'chevron_right' : 'chevron_left' }}</span>
           </button>
@@ -306,6 +307,7 @@ const listLabel = computed(() => activeMetricTab.value === 'power' ? 'TOP 20' : 
 
             <!-- Activity Over Time -->
             <ActivityOverTime context="Karnataka" :trendPct="14" :trendUp="true" />
+            <LibrarianClassification context="Karnataka" />
 
             <!-- Karnataka Distribution Map -->
             <div class="als-map-card">
@@ -489,24 +491,20 @@ const listLabel = computed(() => activeMetricTab.value === 'power' ? 'TOP 20' : 
   flex-shrink: 0;
 }
 .als-sidebar__header-title {
-  color: #757575;
+  color: #212121;
   font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
+  font-weight: 500;
 }
 .als-sidebar__toggle {
-  border: 1px solid #e5e7eb;
-  background: #f3f4f6;
-  border-radius: 6px;
+  border: none;
+  background: transparent;
   cursor: pointer;
-  color: #212121;
-  font-size: 24px;
+  color: #757575;
+  font-size: 18px;
   line-height: 1;
-  padding: 4px 9px;
   flex-shrink: 0;
 }
-.als-sidebar__toggle:hover { background: #e5e7eb; color: #075e54; border-color: #c6c6c6; }
+.als-sidebar__toggle:hover { color: #212121; }
 
 .als-sidebar__item {
   display: flex;

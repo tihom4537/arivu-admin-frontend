@@ -3,6 +3,7 @@ import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useArivuUiStore } from '@/stores/arivu-ui'
 import SubmittedActivitiesOverTime from '@/components/arivu/SubmittedActivitiesOverTime.vue'
+import ActivityDistribution from '@/components/arivu/ActivityDistribution.vue'
 import ActivitySubmissionConsistency from '@/components/arivu/ActivitySubmissionConsistency.vue'
 import MoreDetailsLink from '@/components/arivu/MoreDetailsLink.vue'
 
@@ -175,15 +176,15 @@ const supervisors: Supervisor[] = [
 
     <!-- Header -->
     <div class="sav-header">
-      <div class="sav-header__logo">
+      <RouterLink to="/arivu" class="sav-header__logo" style="text-decoration:none;">
         <div class="sav-header__logo-icon">W</div>
         <div class="sav-header__logo-text">
           <span class="sav-header__logo-title">Arivu Mitra</span>
           <span class="sav-header__logo-sub">Admin Dashboard</span>
         </div>
-      </div>
+      </RouterLink>
       <nav class="sav-header__nav">
-        <span class="sav-header__nav-link">Home</span>
+        <RouterLink to="/arivu" class="sav-header__nav-link" style="text-decoration:none;">Home</RouterLink>
         <span class="sav-header__nav-link">Settings</span>
         <span class="sav-header__nav-link">Contact</span>
         <span class="sav-header__nav-link">Help</span>
@@ -201,7 +202,7 @@ const supervisors: Supervisor[] = [
       <!-- Sidebar -->
       <aside class="sav-sidebar" :class="{ 'sav-sidebar--collapsed': isSidebarCollapsed }">
         <div class="sav-sidebar__header">
-          <span v-if="!isSidebarCollapsed" class="sav-sidebar__header-title">Menu</span>
+          <span v-if="!isSidebarCollapsed" class="sav-sidebar__header-title">MENU</span>
           <button class="sav-sidebar__toggle" @click="arivuUi.toggleSidebar()">
             <span class="material-icons" style="font-size:22px;line-height:1;">{{ isSidebarCollapsed ? 'chevron_right' : 'chevron_left' }}</span>
           </button>
@@ -266,11 +267,6 @@ const supervisors: Supervisor[] = [
               <span class="sav-stat__label">Total Activities Submitted</span>
             </div>
             <div class="sav-stat sav-stat--border">
-              <span class="sav-stat__value sav-stat__value--teal">6.0</span>
-              <span class="sav-stat__label">Avg Activities / Librarian</span>
-              <span class="sav-stat__sub">last 30 days</span>
-            </div>
-            <div class="sav-stat sav-stat--border">
               <span class="sav-stat__value sav-stat__value--dark">32</span>
               <span class="sav-stat__label">Star Librarians</span>
               <span class="sav-stat__sub">≥ 1 activity per week</span>
@@ -295,6 +291,9 @@ const supervisors: Supervisor[] = [
 
         <!-- Submitted Activities over Time -->
         <SubmittedActivitiesOverTime :trendPct="12" :trendUp="true" />
+
+        <!-- Activity Distribution -->
+        <ActivityDistribution />
 
         <!-- Activity Submission Consistency -->
         <ActivitySubmissionConsistency />
@@ -333,15 +332,15 @@ const supervisors: Supervisor[] = [
                   <div class="sav-avatar" :style="{ background: sup.avatarBg }">{{ sup.initials }}</div>
                   <span class="sav-sup-name">{{ sup.name }}</span>
                 </td>
-                <td class="sav-table__td sav-table__td--center sav-table__td--muted">{{ sup.gramPanchayat }}</td>
+                <td class="sav-table__td sav-table__td--muted">{{ sup.gramPanchayat }}</td>
                 <td class="sav-table__td sav-table__td--center sav-table__td--bold">{{ sup.totalActivities }}</td>
                 <td class="sav-table__td sav-table__td--center">{{ sup.avgPerMonth.toFixed(1) }}</td>
                 <td class="sav-table__td sav-table__td--center">{{ sup.avgLastMonth }}</td>
-                <td class="sav-table__td sav-table__td--center">
+                <td class="sav-table__td">
                   <span v-if="sup.topAgeGroup !== '—'" class="sav-chip sav-chip--blue">{{ sup.topAgeGroup }}</span>
                   <span v-else class="sav-table__td--muted">—</span>
                 </td>
-                <td class="sav-table__td sav-table__td--center">
+                <td class="sav-table__td">
                   <span v-if="sup.topActivityType !== '—'" class="sav-chip sav-chip--teal">{{ sup.topActivityType }}</span>
                   <span v-else class="sav-table__td--muted">—</span>
                 </td>
@@ -432,7 +431,7 @@ const supervisors: Supervisor[] = [
   display: flex; align-items: center; justify-content: space-between;
   padding: 10px 4px; border-bottom: 1px solid #e5e7eb; margin-bottom: 4px; flex-shrink: 0;
 }
-.sav-sidebar__header-title { color: #757575; font-size: 14px; font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase; }
+.sav-sidebar__header-title { color: #212121; font-size: 14px; font-weight: 500; }
 .sav-sidebar__toggle { border: none; background: transparent; cursor: pointer; color: #757575; font-size: 18px; }
 .sav-sidebar__toggle:hover { color: #212121; }
 .sav-sidebar__item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; cursor: pointer; }
@@ -524,23 +523,23 @@ const supervisors: Supervisor[] = [
 .sav-table-card__sub    { color: #757575; font-size: 14px; }
 
 .sav-table-scroll { overflow-x: auto; }
-.sav-table { width: 100%; min-width: 860px; border-collapse: collapse; font-size: 14px; table-layout: fixed; }
+.sav-table { width: 100%; min-width: 900px; border-collapse: collapse; font-size: 14px; table-layout: fixed; }
 .sav-table__head-row { background: #f9fafb; }
 .sav-table__th {
-  color: #757575; font-size: 14px; font-weight: 600; text-align: center;
+  color: #757575; font-size: 14px; font-weight: 600; text-align: left;
   padding: 8px 8px; border-bottom: 1px solid #e5e7eb; white-space: nowrap; vertical-align: bottom;
 }
-.sav-table__th--name   { width: 160px; text-align: left; white-space: nowrap; }
+.sav-table__th--name   { width: 150px; white-space: nowrap; }
 .sav-table__th--gp     { width: 130px; }
-.sav-table__th--narrow { width: 72px; white-space: normal; line-height: 1.3; }
-.sav-table__th--chip   { width: 148px; }
-.sav-table__th--action { width: 100px; }
+.sav-table__th--narrow { width: 68px; white-space: normal; line-height: 1.3; text-align: center; }
+.sav-table__th--chip   { width: 136px; }
+.sav-table__th--action { width: 80px; text-align: center; }
 
 .sav-table__row { border-bottom: 1px solid #e5e7eb; transition: background 0.1s; }
 .sav-table__row:hover { background: #f9fafb; }
 
-.sav-table__td         { padding: 10px 12px; color: #212121; vertical-align: middle; text-align: center; }
-.sav-table__td--name   { display: flex; align-items: center; gap: 8px; text-align: left; }
+.sav-table__td         { padding: 10px 12px; color: #212121; vertical-align: middle; text-align: left; }
+.sav-table__td--name   { display: flex; align-items: center; gap: 8px; }
 .sav-table__td--muted  { color: #757575; font-size: 14px; }
 .sav-table__td--center { text-align: center; }
 .sav-table__td--bold   { font-weight: 700; }

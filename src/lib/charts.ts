@@ -10,6 +10,7 @@ import {
   LineElement,
   BarElement,
   ArcElement,
+  ScatterController,
   Title,
   Tooltip,
   Legend,
@@ -24,6 +25,7 @@ ChartJS.register(
   LineElement,
   BarElement,
   ArcElement,
+  ScatterController,
   Title,
   Tooltip,
   Legend,
@@ -36,5 +38,5 @@ ChartJS.defaults.interaction.mode = 'index'
 ChartJS.defaults.interaction.intersect = false
 
 // Re-export chart components for convenience
-export { Line, Bar, Pie, Doughnut } from 'vue-chartjs'
+export { Line, Bar, Pie, Doughnut, Scatter } from 'vue-chartjs'
 export { ChartJS }

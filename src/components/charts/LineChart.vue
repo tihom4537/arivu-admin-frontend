@@ -36,13 +36,13 @@ const baseOptions = computed<ChartOptions<'line'>>(() => ({
   scales: {
     x: {
       grid: { color: 'rgba(229,231,235,0.3)' },
-      ticks: { color: '#757575', font: { size: 11, family: 'Noto Sans, sans-serif' }, maxTicksLimit: 12 },
+      ticks: { color: '#212121', font: { size: 11, family: 'Noto Sans, sans-serif' }, maxTicksLimit: 12 },
       border: { display: false },
     },
     y: {
       min: 0,
       grid: { color: 'rgba(229,231,235,0.6)' },
-      ticks: { color: '#757575', font: { size: 11, family: 'Noto Sans, sans-serif' } },
+      ticks: { color: '#212121', font: { size: 11, family: 'Noto Sans, sans-serif' } },
       border: { display: false },
     },
   },

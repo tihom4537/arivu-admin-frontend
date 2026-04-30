@@ -2,10 +2,9 @@
 import { ref, computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRoute } from 'vue-router'
-import type { ChartDataset } from 'chart.js'
-import BarChart from '@/components/charts/BarChart.vue'
+import type { ChartDataset, ChartOptions } from 'chart.js'
 import LineChart from '@/components/charts/LineChart.vue'
-import MoreDetailsLink from '@/components/arivu/MoreDetailsLink.vue'
+import BarChart from '@/components/charts/BarChart.vue'
 import SubmittedActivitiesOverTime from '@/components/arivu/SubmittedActivitiesOverTime.vue'
 import { useArivuUiStore } from '@/stores/arivu-ui'
 
@@ -55,20 +54,9 @@ const activeData = computed(() => {
     : { labels: ['Week 1','Week 2','Week 3','Week 4'], values: [65,42,72,58], gran: 'weekly' as const }
 })
 
-const isBarChart = computed(() => {
-  if (selectedPeriod.value === 'custom') return !customIsLong.value
-  return selectedPeriod.value === 'this-week' || selectedPeriod.value === 'last-week' || selectedPeriod.value === '1-month'
-})
 const chartLabels = computed(() => activeData.value.labels)
 const chartValues = computed(() => activeData.value.values)
 const chartGran   = computed(() => activeData.value.gran)
-
-const barDatasets = computed<ChartDataset<'bar', number[]>[]>(() => [{
-  data: chartValues.value,
-  backgroundColor: chartValues.value.map(v => colorFor(v, chartGran.value)),
-  borderRadius: 4,
-  borderSkipped: false as const,
-}])
 
 const lineDatasets = computed<ChartDataset<'line', number[]>[]>(() => [{
   data: chartValues.value,
@@ -81,12 +69,6 @@ const lineDatasets = computed<ChartDataset<'line', number[]>[]>(() => [{
   fill: false,
   tension: 0.3,
 }])
-
-type CardKey = 'messages' | 'activities' | 'sessions' | 'features' | 'ideas'
-const selectedCard = ref<CardKey | null>(null)
-function toggleCard(key: CardKey) {
-  selectedCard.value = selectedCard.value === key ? null : key
-}
 
 const starsThisMonth = ref(3)
 
@@ -102,6 +84,141 @@ const navItems = [
   { icon: '🤳', label: 'Librarian Activity',  hasDot: false, route: '/arivu/active-librarians' },
   { icon: '⏰', label: 'Sessions & Usage',    hasDot: false, route: '/arivu/sessions-usage' },
 ]
+
+// ── Sessions this month detail ──────────────────────────────────────
+type SessionMetric = 'total-duration' | 'chat-count' | 'avg-duration'
+const sessionsMetric = ref<SessionMetric>('total-duration')
+const sessionsPeriod = ref<Period>('this-week')
+const sessionsDateFrom = ref('')
+const sessionsDateTo = ref('')
+
+const SESSIONS_DATA: Record<PresetPeriod, {
+  labels: string[]; totalDuration: number[]; chatCount: number[]; avgDuration: number[]
+}> = {
+  'this-week': {
+    labels: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+    totalDuration: [45,78,62,89,120,34,22],
+    chatCount: [3,6,5,7,9,3,2],
+    avgDuration: [15,13,12,13,13,11,11],
+  },
+  'last-week': {
+    labels: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+    totalDuration: [38,65,55,72,98,28,18],
+    chatCount: [3,5,4,6,8,2,2],
+    avgDuration: [13,13,14,12,12,14,9],
+  },
+  '1-month': {
+    labels: ['Week 1','Week 2','Week 3','Week 4'],
+    totalDuration: [320,280,410,365],
+    chatCount: [25,22,32,28],
+    avgDuration: [13,13,13,13],
+  },
+  '3-months': {
+    labels: ['Wk 1','Wk 2','Wk 3','Wk 4','Wk 5','Wk 6','Wk 7','Wk 8','Wk 9','Wk 10','Wk 11','Wk 12'],
+    totalDuration: [320,280,410,365,298,340,390,310,425,355,380,420],
+    chatCount: [25,22,32,28,23,26,30,24,33,27,29,33],
+    avgDuration: [13,13,13,13,13,13,13,13,13,13,13,13],
+  },
+  '1-year': {
+    labels: ['Nov','Dec','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct'],
+    totalDuration: [1200,1350,980,1420,1580,1320,1450,1600,1250,1480,1680,1520],
+    chatCount: [94,105,76,110,123,103,113,125,98,115,130,118],
+    avgDuration: [13,13,13,13,13,13,13,13,13,13,13,13],
+  },
+}
+
+const METRIC_CONFIG = {
+  'total-duration': { label: 'Total session duration', unit: 'min', color: '#075e54' },
+  'chat-count':     { label: 'No. of chat sessions',   unit: '',    color: '#34B7F1' },
+  'avg-duration':   { label: 'Avg session duration',   unit: 'min', color: '#25D366' },
+} as const
+
+const sessionsActiveData = computed(() => {
+  if (sessionsPeriod.value !== 'custom') return SESSIONS_DATA[sessionsPeriod.value]
+  if (!sessionsDateFrom.value || !sessionsDateTo.value) return SESSIONS_DATA['this-week']
+  const diff = (new Date(sessionsDateTo.value).getTime() - new Date(sessionsDateFrom.value).getTime()) / 86400000
+  return diff > 30 ? SESSIONS_DATA['1-month'] : SESSIONS_DATA['this-week']
+})
+
+const sessionsYLabel = computed(() => {
+  const c = METRIC_CONFIG[sessionsMetric.value]
+  return c.unit ? `${c.label} (${c.unit})` : c.label
+})
+
+const sessionsLineDatasets = computed<ChartDataset<'line', number[]>[]>(() => {
+  const d = sessionsActiveData.value
+  const values = sessionsMetric.value === 'total-duration' ? d.totalDuration
+    : sessionsMetric.value === 'chat-count' ? d.chatCount
+    : d.avgDuration
+  const color = METRIC_CONFIG[sessionsMetric.value].color
+  return [{
+    data: values,
+    borderColor: color,
+    backgroundColor: color + '22',
+    borderWidth: 2,
+    pointBackgroundColor: color,
+    pointBorderColor: color,
+    pointRadius: 5,
+    pointHoverRadius: 7,
+    fill: true,
+    tension: 0.3,
+  }]
+})
+
+// ── Features used detail ────────────────────────────────────────────
+const featuresPeriod = ref<Period>('this-week')
+const featuresDateFrom = ref('')
+const featuresDateTo = ref('')
+
+const FEATURE_LABELS = [
+  'Activity Circular','Submit Activity','Activity Ideas',
+  'Training Resources','Share Your Story','My Progress','Digital Support',
+]
+
+const FEATURES_DATA: Record<PresetPeriod, { sessionCounts: number[]; avgDurations: number[] }> = {
+  'this-week':  { sessionCounts: [12,8,15,5,7,10,4],      avgDurations: [8,12,9,14,11,7,13] },
+  'last-week':  { sessionCounts: [10,7,13,4,6,9,3],       avgDurations: [7,11,8,13,10,8,12] },
+  '1-month':    { sessionCounts: [48,32,61,20,28,40,15],  avgDurations: [9,12,10,13,11,8,13] },
+  '3-months':   { sessionCounts: [142,95,185,58,84,120,44], avgDurations: [9,12,10,14,11,8,13] },
+  '1-year':     { sessionCounts: [580,390,740,235,340,485,180], avgDurations: [10,12,11,14,12,8,13] },
+}
+
+const featuresActiveData = computed(() => {
+  if (featuresPeriod.value !== 'custom') return FEATURES_DATA[featuresPeriod.value]
+  if (!featuresDateFrom.value || !featuresDateTo.value) return FEATURES_DATA['this-week']
+  return FEATURES_DATA['this-week']
+})
+
+const featuresBarDatasets = computed<ChartDataset<'bar', number[]>[]>(() => [{
+  data: featuresActiveData.value.sessionCounts,
+  backgroundColor: '#075e54',
+  borderRadius: 4,
+  label: 'Session count',
+}])
+
+const featuresChartOptions = computed<Partial<ChartOptions<'bar'>>>(() => ({
+  layout: { padding: { top: 24 } },
+  scales: {
+    x: { ticks: { maxRotation: 30, minRotation: 15 } },
+  },
+}))
+
+const featAvgDurPlugin = {
+  id: 'featAvgDur',
+  afterDatasetsDraw(chart: any) {
+    const avgDurs = featuresActiveData.value.avgDurations
+    const { ctx } = chart
+    ctx.save()
+    chart.getDatasetMeta(0).data.forEach((bar: any, i: number) => {
+      if (avgDurs[i] === undefined) return
+      ctx.fillStyle = '#075e54'
+      ctx.font = '600 10px Noto Sans, sans-serif'
+      ctx.textAlign = 'center'
+      ctx.fillText(`${avgDurs[i]}m`, bar.x, bar.y - 6)
+    })
+    ctx.restore()
+  },
+}
 </script>
 
 <template>
@@ -136,15 +253,15 @@ const navItems = [
 
     <!-- ── App Header Bar ────────────────────────────────────────── -->
     <div class="lp-header">
-      <div class="lp-header__logo">
+      <RouterLink to="/arivu" class="lp-header__logo" style="text-decoration:none;">
         <div class="lp-header__logo-icon">W</div>
         <div class="lp-header__logo-text">
           <span class="lp-header__logo-title">Arivu Mitra</span>
           <span class="lp-header__logo-sub">Admin Dashboard</span>
         </div>
-      </div>
+      </RouterLink>
       <nav class="lp-header__nav">
-        <span class="lp-header__nav-link">Home</span>
+        <RouterLink to="/arivu" class="lp-header__nav-link" style="text-decoration:none;">Home</RouterLink>
         <span class="lp-header__nav-link">Settings</span>
         <span class="lp-header__nav-link">Contact</span>
         <span class="lp-header__nav-link">Help</span>
@@ -230,10 +347,6 @@ const navItems = [
               <span class="lp-id-stat__label">WhatsApp ID</span>
               <span class="lp-id-stat__value">@meenakshi_bru</span>
             </div>
-            <div class="lp-id-stat lp-id-stat--border">
-              <span class="lp-id-stat__label">District</span>
-              <span class="lp-id-stat__value">Bengaluru Rural</span>
-            </div>
           </div>
         </div>
 
@@ -244,192 +357,278 @@ const navItems = [
           </div>
           <div class="lp-progress-wrap__body">
 
-            <!-- Row 1: 3 equal insight cards -->
-            <div class="lp-row3">
-
-              <!-- Avg Messages/Week -->
-              <div class="lp-ic" :class="{ 'lp-ic--selected': selectedCard === 'messages' }" @click="toggleCard('messages')" role="button" tabindex="0" @keydown.enter="toggleCard('messages')" @keydown.space.prevent="toggleCard('messages')"
-              >
+            <!-- Section 1: Avg Messages/Week -->
+            <div class="lp-section">
+              <div class="lp-section__header lp-section__header--dark">
                 <div class="lp-ic__icon-box">
                   <span class="material-icons lp-ic__icon">chat</span>
                 </div>
-                <div class="lp-ic__main">
-                  <span class="lp-ic__num">42</span>
-                  <span class="lp-ic__label">Avg Messages/Week</span>
+                <div class="lp-section__header-content">
+                  <div class="lp-ic__main">
+                    <span class="lp-ic__num">42</span>
+                    <span class="lp-ic__label">Avg Messages/Week</span>
+                  </div>
+                  <div class="lp-section__header-sub">
+                    <p class="lp-ic__sub">18 messages this week</p>
+                    <div class="lp-ic__trend lp-ic__trend--up">
+                      <span class="material-icons lp-ic__trend-icon">north</span>
+                      12% growth from last month
+                    </div>
+                  </div>
                 </div>
-                <p class="lp-ic__sub">18 messages this week</p>
-                <div class="lp-ic__trend lp-ic__trend--up">
-                  <span class="material-icons lp-ic__trend-icon">north</span>
-                  12% growth from last month
-                </div>
-                <MoreDetailsLink
-                  label="Click for more details"
-                  :show-arrow="false"
-                  @click.stop="toggleCard('messages')"
-                />
               </div>
+              <div class="lp-chart-block lp-chart-block--in-section">
+                <div class="lp-chart-block__header">
+                  <span class="lp-chart-block__title">Avg Messages/Week</span>
+                  <div class="lp-period-controls">
+                    <div class="lp-period-select-wrap">
+                      <select v-model="selectedPeriod" class="lp-period-select">
+                        <option value="this-week">This week</option>
+                        <option value="last-week">Last week</option>
+                        <option value="1-month">1 month</option>
+                        <option value="3-months">3 months</option>
+                        <option value="1-year">1 year</option>
+                        <option value="custom">Custom</option>
+                      </select>
+                      <svg class="lp-period-caret" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M7 10l5 5 5-5z"/>
+                      </svg>
+                    </div>
+                    <template v-if="selectedPeriod === 'custom'">
+                      <input type="date" v-model="dateFrom" class="lp-date-input" :max="dateTo || undefined" />
+                      <span class="lp-date-dash">—</span>
+                      <input type="date" v-model="dateTo" class="lp-date-input" :min="dateFrom || undefined" />
+                    </template>
+                  </div>
+                </div>
+                <div class="lp-chart-block__body">
+                  <div class="lp-chart-row">
+                    <div class="lp-y-axis">
+                      <div class="lp-y-arrowhead"></div>
+                      <div class="lp-y-line"></div>
+                      <span class="lp-y-text">No. of messages</span>
+                    </div>
+                    <div class="lp-chart-col">
+                      <LineChart :labels="chartLabels" :datasets="lineDatasets" :height="220" />
+                    </div>
+                  </div>
+                  <div class="lp-x-axis">
+                    <span class="lp-x-text">Time period</span>
+                    <div class="lp-x-line"></div>
+                    <div class="lp-x-arrowhead"></div>
+                  </div>
+                </div>
+                <div class="lp-chart-legend">
+                  <span class="lp-legend-dot" style="background:#16A34A"></span><span class="lp-legend-label">Power User</span>
+                  <span class="lp-legend-dot" style="background:#F59E0B"></span><span class="lp-legend-label">Active</span>
+                  <span class="lp-legend-dot" style="background:#B7131A"></span><span class="lp-legend-label">Silent</span>
+                </div>
+              </div>
+            </div>
 
-              <!-- Total Activities -->
-              <div class="lp-ic" :class="{ 'lp-ic--selected': selectedCard === 'activities' }" @click="toggleCard('activities')" role="button" tabindex="0" @keydown.enter="toggleCard('activities')" @keydown.space.prevent="toggleCard('activities')"
-              >
+            <!-- Section 2: Total Activities -->
+            <div class="lp-section">
+              <div class="lp-section__header lp-section__header--dark">
                 <div class="lp-ic__icon-box">
                   <span class="material-icons lp-ic__icon">show_chart</span>
                 </div>
-                <div class="lp-ic__main">
-                  <span class="lp-ic__num">172</span>
-                  <span class="lp-ic__label">Total Activities</span>
-                </div>
-                <p class="lp-ic__sub">Highest activity type</p>
-                <div class="lp-ic__details">
-                  <div class="lp-ic__detail-row">
-                    <span class="lp-ic__detail-key">Activity type:</span>
-                    <span class="lp-ic__detail-val">Awareness session</span>
+                <div class="lp-section__header-content">
+                  <div class="lp-ic__main">
+                    <span class="lp-ic__num">172</span>
+                    <span class="lp-ic__label">Total Activities</span>
                   </div>
-                  <div class="lp-ic__detail-row">
-                    <span class="lp-ic__detail-key">Age group:</span>
-                    <span class="lp-ic__detail-val">Young children (6–12 years)</span>
-                  </div>
-                  <div class="lp-ic__detail-row">
-                    <span class="lp-ic__detail-key">Group size:</span>
-                    <span class="lp-ic__detail-val">10-20 participants</span>
+                  <div class="lp-section__header-sub">
+                    <p class="lp-ic__sub">Highest: Awareness session · Age group: Young children (6–12 yrs) · Group size: 10–20</p>
+                    <div class="lp-ic__trend lp-ic__trend--up">
+                      <span class="material-icons lp-ic__trend-icon">north</span>
+                      8% growth from last month
+                    </div>
                   </div>
                 </div>
-                <MoreDetailsLink
-                  label="Click for more details"
-                  :show-arrow="false"
-                  @click.stop="toggleCard('activities')"
-                />
               </div>
+              <div class="lp-act-detail">
+                <div class="lp-act-detail__chart">
+                  <SubmittedActivitiesOverTime :trendPct="8" :trendUp="true" />
+                </div>
+                <div class="lp-act-detail__stars">
+                  <div class="lp-stars-card">
+                    <div class="lp-stars-card__heading">Stars Earned</div>
+                    <div class="lp-stars-card__sub">{{ starsThisMonth }}/4 stars this month</div>
+                    <img :src="`/star${starsThisMonth}.png`" :alt="`${starsThisMonth} stars`" class="lp-stars-card__img" />
+                  </div>
+                </div>
+              </div>
+            </div>
 
-              <!-- Sessions this Month -->
-              <div class="lp-ic" :class="{ 'lp-ic--selected': selectedCard === 'sessions' }" @click="toggleCard('sessions')" role="button" tabindex="0" @keydown.enter="toggleCard('sessions')" @keydown.space.prevent="toggleCard('sessions')"
-              >
+            <!-- Section 3: Sessions this Month -->
+            <div class="lp-section">
+              <div class="lp-section__header lp-section__header--dark">
                 <div class="lp-ic__icon-box">
                   <span class="material-icons lp-ic__icon">schedule</span>
                 </div>
-                <div class="lp-ic__main">
-                  <span class="lp-ic__num">28</span>
-                  <span class="lp-ic__label">Sessions this Month</span>
-                </div>
-                <p class="lp-ic__sub">Avg session duration: 12 min</p>
-                <p class="lp-ic__sub">Longest session yet: 47 min</p>
-                <div class="lp-ic__trend lp-ic__trend--up">
-                  <span class="material-icons lp-ic__trend-icon">north</span>
-                  12% growth from last month
-                </div>
-              </div>
-
-            </div><!-- /lp-row3 -->
-
-            <!-- Chart block — shown only when messages card is selected -->
-            <Transition name="lp-detail">
-            <div v-if="selectedCard === 'messages'" class="lp-chart-block">
-              <div class="lp-chart-block__header">
-                <span class="lp-chart-block__title">Avg Messages/Week</span>
-                <div class="lp-period-controls" @click.stop>
-                  <div class="lp-period-select-wrap">
-                    <select v-model="selectedPeriod" class="lp-period-select">
-                      <option value="this-week">This week</option>
-                      <option value="last-week">Last week</option>
-                      <option value="1-month">1 month</option>
-                      <option value="3-months">3 months</option>
-                      <option value="1-year">1 year</option>
-                      <option value="custom">Custom</option>
-                    </select>
-                    <svg class="lp-period-caret" fill="currentColor" viewBox="0 0 24 24">
-                      <path d="M7 10l5 5 5-5z"/>
-                    </svg>
+                <div class="lp-section__header-content">
+                  <div class="lp-ic__main">
+                    <span class="lp-ic__num">28</span>
+                    <span class="lp-ic__label">Sessions this Month</span>
                   </div>
-                  <template v-if="selectedPeriod === 'custom'">
-                    <input type="date" v-model="dateFrom" class="lp-date-input" :max="dateTo || undefined" />
-                    <span class="lp-date-dash">—</span>
-                    <input type="date" v-model="dateTo"   class="lp-date-input" :min="dateFrom || undefined" />
-                  </template>
+                  <div class="lp-section__header-sub">
+                    <p class="lp-ic__sub">Avg session duration: 12 min · Longest session yet: 47 min</p>
+                    <div class="lp-ic__trend lp-ic__trend--up">
+                      <span class="material-icons lp-ic__trend-icon">north</span>
+                      12% growth from last month
+                    </div>
+                  </div>
                 </div>
               </div>
-              <div class="lp-chart-block__body">
-                <BarChart  v-if="isBarChart" :labels="chartLabels" :datasets="barDatasets"  :height="220" />
-                <LineChart v-else            :labels="chartLabels" :datasets="lineDatasets" :height="220" />
-              </div>
-              <div class="lp-chart-legend">
-                <span class="lp-legend-dot" style="background:#16A34A"></span><span class="lp-legend-label">Power User</span>
-                <span class="lp-legend-dot" style="background:#F59E0B"></span><span class="lp-legend-label">Active</span>
-                <span class="lp-legend-dot" style="background:#B7131A"></span><span class="lp-legend-label">Silent</span>
-              </div>
-            </div>
-            </Transition>
-
-            <!-- Detail panel — shown only when activities card is selected -->
-            <Transition name="lp-detail">
-            <div v-if="selectedCard === 'activities'" class="lp-act-detail">
-              <!-- Chart: ~75% -->
-              <div class="lp-act-detail__chart">
-                <SubmittedActivitiesOverTime :trendPct="8" :trendUp="true" />
-              </div>
-              <!-- Stars: ~25% -->
-              <div class="lp-act-detail__stars">
-                <div class="lp-stars-card">
-                  <div class="lp-stars-card__heading">Stars Earned</div>
-                  <div class="lp-stars-card__sub">{{ starsThisMonth }}/4 stars this month</div>
-                  <img
-                    :src="`/star${starsThisMonth}.png`"
-                    :alt="`${starsThisMonth} star${starsThisMonth !== 1 ? 's' : ''}`"
-                    class="lp-stars-card__img"
-                  />
+              <div class="lp-chart-block lp-chart-block--in-section">
+                <div class="lp-chart-block__header">
+                  <div class="lp-sessions-toggles">
+                    <button
+                      v-for="m in (['total-duration','chat-count','avg-duration'] as SessionMetric[])"
+                      :key="m"
+                      class="lp-metric-btn"
+                      :class="{ 'lp-metric-btn--active': sessionsMetric === m }"
+                      @click="sessionsMetric = m"
+                    >{{ METRIC_CONFIG[m].label }}</button>
+                  </div>
+                  <div class="lp-period-controls">
+                    <div class="lp-period-select-wrap">
+                      <select v-model="sessionsPeriod" class="lp-period-select">
+                        <option value="this-week">This week</option>
+                        <option value="last-week">Last week</option>
+                        <option value="1-month">1 month</option>
+                        <option value="3-months">3 months</option>
+                        <option value="1-year">1 year</option>
+                        <option value="custom">Custom</option>
+                      </select>
+                      <svg class="lp-period-caret" fill="currentColor" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg>
+                    </div>
+                    <template v-if="sessionsPeriod === 'custom'">
+                      <input type="date" v-model="sessionsDateFrom" class="lp-date-input" :max="sessionsDateTo || undefined" />
+                      <span class="lp-date-dash">—</span>
+                      <input type="date" v-model="sessionsDateTo" class="lp-date-input" :min="sessionsDateFrom || undefined" />
+                    </template>
+                  </div>
+                </div>
+                <div class="lp-chart-block__body">
+                  <div class="lp-chart-row">
+                    <div class="lp-y-axis">
+                      <div class="lp-y-arrowhead"></div>
+                      <div class="lp-y-line"></div>
+                      <span class="lp-y-text">{{ sessionsYLabel }}</span>
+                    </div>
+                    <div class="lp-chart-col">
+                      <LineChart :labels="sessionsActiveData.labels" :datasets="sessionsLineDatasets" :height="220" />
+                    </div>
+                  </div>
+                  <div class="lp-x-axis">
+                    <span class="lp-x-text">Time period</span>
+                    <div class="lp-x-line"></div>
+                    <div class="lp-x-arrowhead"></div>
+                  </div>
                 </div>
               </div>
             </div>
-            </Transition>
 
-            <!-- Row 2: 2 cards -->
-            <div class="lp-row2">
-
-              <!-- Features used -->
-              <div class="lp-ic" :class="{ 'lp-ic--selected': selectedCard === 'features' }" @click="toggleCard('features')" role="button" tabindex="0" @keydown.enter="toggleCard('features')" @keydown.space.prevent="toggleCard('features')"
-              >
+            <!-- Section 4: Features Used -->
+            <div class="lp-section">
+              <div class="lp-section__header lp-section__header--dark">
                 <div class="lp-ic__icon-box">
                   <span class="material-icons lp-ic__icon">dashboard</span>
                 </div>
-                <div class="lp-ic__main">
-                  <span class="lp-ic__num">4</span>
-                  <span class="lp-ic__label">/ 7&nbsp;&nbsp;Features used</span>
-                </div>
-                <div class="lp-ic__list">
-                  <span>Activity Ideas</span>
-                  <span>Submit Activities</span>
-                  <span>Share your experience</span>
-                  <span>Digital Support</span>
+                <div class="lp-section__header-content">
+                  <div class="lp-ic__main">
+                    <span class="lp-ic__num">4</span>
+                    <span class="lp-ic__label">/ 7&nbsp;&nbsp;Features used</span>
+                  </div>
+                  <div class="lp-section__header-sub">
+                    <p class="lp-ic__sub">Activity Ideas · Submit Activities · Share your experience · Digital Support</p>
+                  </div>
                 </div>
               </div>
+              <div class="lp-chart-block lp-chart-block--in-section">
+                <div class="lp-chart-block__header">
+                  <span class="lp-chart-block__title">Session count by feature</span>
+                  <div class="lp-period-controls">
+                    <div class="lp-period-select-wrap">
+                      <select v-model="featuresPeriod" class="lp-period-select">
+                        <option value="this-week">This week</option>
+                        <option value="last-week">Last week</option>
+                        <option value="1-month">1 month</option>
+                        <option value="3-months">3 months</option>
+                        <option value="1-year">1 year</option>
+                        <option value="custom">Custom</option>
+                      </select>
+                      <svg class="lp-period-caret" fill="currentColor" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg>
+                    </div>
+                    <template v-if="featuresPeriod === 'custom'">
+                      <input type="date" v-model="featuresDateFrom" class="lp-date-input" :max="featuresDateTo || undefined" />
+                      <span class="lp-date-dash">—</span>
+                      <input type="date" v-model="featuresDateTo" class="lp-date-input" :min="featuresDateFrom || undefined" />
+                    </template>
+                  </div>
+                </div>
+                <div class="lp-chart-block__body">
+                  <div class="lp-chart-row">
+                    <div class="lp-y-axis">
+                      <div class="lp-y-arrowhead"></div>
+                      <div class="lp-y-line"></div>
+                      <span class="lp-y-text">Session count</span>
+                    </div>
+                    <div class="lp-chart-col">
+                      <BarChart
+                        :labels="FEATURE_LABELS"
+                        :datasets="featuresBarDatasets"
+                        :height="260"
+                        :options="featuresChartOptions"
+                        :plugins="[featAvgDurPlugin]"
+                      />
+                      <div class="lp-features-avg-note">Numbers above bars = avg session duration (min)</div>
+                    </div>
+                  </div>
+                  <div class="lp-x-axis">
+                    <span class="lp-x-text">Feature</span>
+                    <div class="lp-x-line"></div>
+                    <div class="lp-x-arrowhead"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
 
-              <!-- Ideas to Activities -->
-              <div class="lp-ic" :class="{ 'lp-ic--selected': selectedCard === 'ideas' }" @click="toggleCard('ideas')" role="button" tabindex="0" @keydown.enter="toggleCard('ideas')" @keydown.space.prevent="toggleCard('ideas')"
-              >
+            <!-- Section 5: Ideas to Activities -->
+            <div class="lp-section">
+              <div class="lp-section__header lp-section__header--dark">
                 <div class="lp-ic__icon-box">
                   <span class="material-icons lp-ic__icon">task_alt</span>
                 </div>
-                <div class="lp-ic__main">
-                  <span class="lp-ic__num">5</span>
-                  <span class="lp-ic__label">Ideas to Activities</span>
-                </div>
-                <div class="lp-ideas-row">
-                  <div class="lp-ideas-stat">
-                    <span class="lp-ideas-stat__num">82</span>
-                    <span class="lp-ideas-stat__label">Explored</span>
+                <div class="lp-section__header-content">
+                  <div class="lp-ic__main">
+                    <span class="lp-ic__num">82</span>
+                    <span class="lp-ic__label">Ideas Explored</span>
                   </div>
-                  <div class="lp-ideas-stat">
-                    <span class="lp-ideas-stat__num">32</span>
-                    <span class="lp-ideas-stat__label">Downloaded</span>
-                  </div>
-                  <div class="lp-ideas-stat">
-                    <span class="lp-ideas-stat__num">5</span>
-                    <span class="lp-ideas-stat__label">Submitted</span>
+                  <div class="lp-section__header-sub">
+                    <p class="lp-ic__sub">32 downloaded · 39% download rate</p>
                   </div>
                 </div>
-                <p class="lp-ic__sub">26% of explored ideas submitted</p>
               </div>
-
-            </div><!-- /lp-row2 -->
+              <div class="lp-ideas-grid">
+                <div class="lp-ideas-block">
+                  <span class="lp-ideas-block__label">Explored</span>
+                  <span class="lp-ideas-block__total">82</span>
+                  <span class="lp-ideas-block__month">12 this month</span>
+                </div>
+                <div class="lp-ideas-block">
+                  <span class="lp-ideas-block__label">Downloaded</span>
+                  <span class="lp-ideas-block__total">32</span>
+                  <span class="lp-ideas-block__month">8 this month</span>
+                </div>
+                <div class="lp-ideas-block lp-ideas-block--pct">
+                  <span class="lp-ideas-block__label">Explored → Downloaded</span>
+                  <span class="lp-ideas-block__pct">39%</span>
+                  <span class="lp-ideas-block__month">of explored ideas downloaded</span>
+                </div>
+              </div>
+            </div>
 
           </div><!-- /lp-progress-wrap__body -->
         </div><!-- /lp-progress-wrap -->
@@ -521,12 +720,12 @@ const navItems = [
   padding: 16px 12px 12px; border-bottom: 1px solid #e5e7eb; flex-shrink: 0;
 }
 .lp-sidebar--collapsed .lp-sidebar__header { justify-content: center; padding: 16px 8px 12px; }
-.lp-sidebar__header-title { color: #9ca3af; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; }
+.lp-sidebar__header-title { color: #212121; font-size: 14px; font-weight: 500; }
 .lp-sidebar__toggle {
-  background: none; border: 1px solid #e5e7eb; cursor: pointer; padding: 2px 6px;
-  color: #757575; border-radius: 4px; font-size: 18px; line-height: 1;
+  background: none; border: none; cursor: pointer; padding: 2px;
+  color: #757575; font-size: 18px; line-height: 1;
 }
-.lp-sidebar__toggle:hover { background: #e5e7eb; color: #075e54; border-color: #c6c6c6; }
+.lp-sidebar__toggle:hover { color: #212121; }
 
 .lp-sidebar__item {
   display: flex; align-items: center; gap: 10px; padding: 0 10px;
@@ -691,7 +890,17 @@ const navItems = [
   padding: 12px 16px; border-bottom: 1px solid #e5e7eb;
 }
 .lp-chart-block__title { color: #212121; font-size: 14px; font-weight: 600; }
-.lp-chart-block__body  { padding: 16px; }
+.lp-chart-block__body { padding: 16px; display: flex; flex-direction: column; gap: 0; }
+.lp-chart-row { display: flex; align-items: stretch; gap: 4px; }
+.lp-y-axis { display: flex; flex-direction: column; align-items: center; width: 24px; flex-shrink: 0; }
+.lp-y-arrowhead { width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 8px solid #212121; flex-shrink: 0; }
+.lp-y-line { flex: 1; width: 1.5px; background: #212121; }
+.lp-y-text { font-size: 12px; font-weight: 500; color: #212121; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; flex-shrink: 0; padding-bottom: 4px; }
+.lp-chart-col { flex: 1; min-width: 0; }
+.lp-x-axis { display: flex; align-items: center; gap: 6px; padding-left: 28px; padding-top: 4px; padding-bottom: 8px; }
+.lp-x-text { font-size: 12px; font-weight: 500; color: #212121; flex-shrink: 0; }
+.lp-x-line { flex: 1; height: 1.5px; background: #212121; }
+.lp-x-arrowhead { width: 0; height: 0; border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-left: 8px solid #212121; flex-shrink: 0; }
 
 /* Period controls (dropdown + optional date inputs) */
 .lp-period-controls {
@@ -780,4 +989,83 @@ const navItems = [
 .lp-ideas-stat { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .lp-ideas-stat__num   { color: #212121; font-size: 28px; font-weight: 600; line-height: 1; }
 .lp-ideas-stat__label { color: #757575; font-size: 14px; }
+
+/* ── Progress sections (converted cards) ───────────────────────────── */
+.lp-section {
+  background: white; border-radius: 10px;
+  box-shadow: 0 2px 6px 0 rgba(0,0,0,0.07);
+  display: flex; flex-direction: column;
+  overflow: hidden; flex-shrink: 0;
+}
+.lp-section__header {
+  display: flex; align-items: flex-start;
+  gap: 16px; padding: 20px;
+}
+.lp-section__header-content {
+  display: flex; flex-direction: column;
+  gap: 10px; flex: 1; min-width: 0;
+}
+.lp-section__header-sub {
+  display: flex; align-items: center;
+  gap: 24px; flex-wrap: wrap;
+}
+.lp-chart-block--in-section {
+  border: none; border-radius: 0;
+  border-top: 1px solid #e5e7eb;
+}
+
+/* ── Dark section header variant ───────────────────────────────────── */
+.lp-section__header--dark {
+  background: #075e54;
+  border-radius: 10px 10px 0 0;
+}
+.lp-section__header--dark .lp-ic__icon-box { background: rgba(255,255,255,0.15); }
+.lp-section__header--dark .lp-ic__icon     { color: white; }
+.lp-section__header--dark .lp-ic__num      { color: white; }
+.lp-section__header--dark .lp-ic__label    { color: rgba(255,255,255,0.85); }
+.lp-section__header--dark .lp-ic__sub      { color: rgba(255,255,255,0.7); }
+.lp-section__header--dark .lp-ic__trend--up { color: #dcf8c6; }
+.lp-section__header--dark .lp-ic__trend-icon { color: #dcf8c6; }
+
+/* ── Sessions toggles row (in chart-block header) ──────────────────── */
+.lp-sessions-toggles {
+  display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+}
+
+/* ── Ideas stats grid ──────────────────────────────────────────────── */
+.lp-ideas-grid {
+  display: flex; gap: 0; border-top: 1px solid #e5e7eb;
+}
+.lp-ideas-block {
+  flex: 1; display: flex; flex-direction: column; gap: 6px;
+  padding: 20px 24px; border-right: 1px solid #e5e7eb;
+}
+.lp-ideas-block:last-child { border-right: none; }
+.lp-ideas-block__label { color: #757575; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.lp-ideas-block__total { color: #212121; font-size: 42px; font-weight: 600; line-height: 1; }
+.lp-ideas-block__month { color: #757575; font-size: 14px; }
+.lp-ideas-block--pct .lp-ideas-block__total { display: none; }
+.lp-ideas-block__pct  { color: #075e54; font-size: 42px; font-weight: 700; line-height: 1; }
+
+/* ── Metric toggle buttons ─────────────────────────────────────────── */
+.lp-metric-toggles {
+  display: flex; gap: 8px; padding: 10px 16px;
+  border-bottom: 1px solid #e5e7eb; flex-wrap: wrap;
+}
+.lp-metric-btn {
+  border: 1px solid #c6c6c6; border-radius: 20px;
+  background: white; color: #757575;
+  font-size: 13px; font-family: 'Noto Sans', sans-serif;
+  padding: 5px 14px; cursor: pointer; transition: all 0.15s;
+  white-space: nowrap;
+}
+.lp-metric-btn:hover { border-color: #075e54; color: #075e54; }
+.lp-metric-btn--active {
+  background: #075e54; border-color: #075e54; color: white; font-weight: 600;
+}
+
+/* ── Features avg duration note ────────────────────────────────────── */
+.lp-features-avg-note {
+  color: #9ca3af; font-size: 11px; text-align: center; margin-top: 2px;
+}
 </style>
