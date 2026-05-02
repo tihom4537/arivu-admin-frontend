@@ -1,14 +1,34 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRouter } from 'vue-router'
 import MetricCard from '@/components/arivu/MetricCard.vue'
 import LineChart from '@/components/charts/LineChart.vue'
 import { useArivuUiStore } from '@/stores/arivu-ui'
+import { arivuMetricsService, type ArivuMetricsOverview } from '@/services/api'
 
 const router = useRouter()
 const arivuUi = useArivuUiStore()
 const { isSidebarCollapsed } = storeToRefs(arivuUi)
+
+// Metrics state
+const metricsData = ref<ArivuMetricsOverview | null>(null)
+const metricsLoading = ref(true)
+const metricsError = ref(false)
+
+// Fetch metrics on mount
+onMounted(async () => {
+  try {
+    const response = await arivuMetricsService.overview()
+    metricsData.value = response.data
+  } catch (err: any) {
+    if (err.response?.status !== 401) {
+      metricsError.value = true
+    }
+  } finally {
+    metricsLoading.value = false
+  }
+}
 
 const navItems = [
   { icon: '📅', label: 'Monthly Circulars',   hasDot: true  },
@@ -21,47 +41,52 @@ const navItems = [
   { icon: '➡️', label: 'Nudges',              hasDot: false },
   { icon: '🤳', label: 'Librarian Activity',  hasDot: false, route: '/arivu/active-librarians' },
   { icon: '⏰', label: 'Sessions & Usage',    hasDot: false, route: '/arivu/sessions-usage' },
-  { icon: '📈', label: 'Live Metrics',        hasDot: false, route: '/arivu/metrics' },
 ]
 
-const metricCards = [
-  {
-    label: 'Active Librarians',
-    value: '54%',
-    subtitle: '3,247 / 6,000 librarians active this month',
-    trend: 12,
-    trendLabel: 'growth from last month',
-    trendDirection: 'up' as const,
-    icon: 'schedule',
-    iconBg: 'bg-[#e8f5f2]',
-    iconColor: 'text-[#075e54]',
-    detailsRoute: '/arivu/active-librarians',
-  },
-  {
-    label: 'Activities Submitted',
-    value: '540',
-    subtitle: '540 activities submitted this month',
-    trend: 12,
-    trendLabel: 'growth from last month',
-    trendDirection: 'up' as const,
-    icon: 'show_chart',
-    iconBg: 'bg-[#e8f5f2]',
-    iconColor: 'text-[#075e54]',
-    detailsRoute: '/arivu/submitted-activities',
-  },
-  {
-    label: 'Chat Sessions',
-    value: '4000',
-    subtitle: '4000 chat sessions completed this month',
-    trend: 12,
-    trendLabel: 'growth from last month',
-    trendDirection: 'up' as const,
-    icon: 'chat',
-    iconBg: 'bg-[#e8f5f2]',
-    iconColor: 'text-[#075e54]',
-    detailsRoute: '/arivu/sessions-usage',
-  },
-]
+const metricCards = computed(() => {
+  if (!metricsData.value) {
+    return []
+  }
+  const { active_librarians, activities_submitted, chat_sessions } = metricsData.value
+  return [
+    {
+      label: 'Active Librarians',
+      value: `${active_librarians.active_count} / ${active_librarians.total_librarians}`,
+      subtitle: `${active_librarians.percentage.toFixed(2)}% of total librarians active`,
+      trend: Math.abs(active_librarians.growth_percentage),
+      trendLabel: 'vs last week',
+      trendDirection: active_librarians.growth_percentage >= 0 ? ('up' as const) : ('down' as const),
+      icon: 'people',
+      iconBg: 'bg-[#e8f5f2]',
+      iconColor: 'text-[#075e54]',
+      detailsRoute: '/arivu/active-librarians',
+    },
+    {
+      label: 'Activities Submitted',
+      value: String(activities_submitted.count),
+      subtitle: 'Activities submitted this month',
+      trend: Math.abs(activities_submitted.growth_percentage),
+      trendLabel: 'vs last month',
+      trendDirection: activities_submitted.growth_percentage >= 0 ? ('up' as const) : ('down' as const),
+      icon: 'description',
+      iconBg: 'bg-[#fef3c7]',
+      iconColor: 'text-[#b45309]',
+      detailsRoute: '/arivu/submitted-activities',
+    },
+    {
+      label: 'Chat Sessions',
+      value: String(chat_sessions.count),
+      subtitle: 'Distinct chat sessions this month',
+      trend: Math.abs(chat_sessions.growth_percentage),
+      trendLabel: 'vs last month',
+      trendDirection: chat_sessions.growth_percentage >= 0 ? ('up' as const) : ('down' as const),
+      icon: 'chat',
+      iconBg: 'bg-[#dbeafe]',
+      iconColor: 'text-[#1e40af]',
+      detailsRoute: '/arivu/sessions-usage',
+    },
+  ]
+})
 
 type ChartMetric = 'librarians' | 'activities' | 'sessions'
 const activeChartMetric = ref<ChartMetric>('librarians')
