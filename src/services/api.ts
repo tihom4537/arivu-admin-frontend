@@ -1010,4 +1010,26 @@ export const ivrFlowsService = {
   getAudioUrl: (filename: string) => `${api.defaults.baseURL}/ivr-flows/audio/${encodeURIComponent(filename)}`
 }
 
+export interface ArivuMetricsOverview {
+  active_librarians: {
+    active_count: number
+    total_librarians: number
+    percentage: number
+    growth_percentage: number
+  }
+  activities_submitted: {
+    count: number
+    growth_percentage: number
+  }
+  chat_sessions: {
+    count: number
+    growth_percentage: number
+  }
+  computed_at: string
+}
+
+export const arivuMetricsService = {
+  overview: () => api.get<ArivuMetricsOverview>('/admin/arivu-admin/metrics/overview'),
+}
+
 export default api

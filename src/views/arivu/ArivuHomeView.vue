@@ -21,6 +21,7 @@ const navItems = [
   { icon: '➡️', label: 'Nudges',              hasDot: false },
   { icon: '🤳', label: 'Librarian Activity',  hasDot: false, route: '/arivu/active-librarians' },
   { icon: '⏰', label: 'Sessions & Usage',    hasDot: false, route: '/arivu/sessions-usage' },
+  { icon: '📈', label: 'Live Metrics',        hasDot: false, route: '/arivu/metrics' },
 ]
 
 const metricCards = [

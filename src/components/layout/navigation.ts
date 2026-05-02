@@ -148,6 +148,7 @@ export const navigationItems: NavItem[] = [
     childPermissions: ['arivu.admin'],
     children: [
       { name: 'Overview',        path: '/arivu',                 icon: LayoutDashboard, permission: 'arivu.admin' },
+      { name: 'Metrics',         path: '/arivu/metrics',         icon: BarChart3,       permission: 'arivu.admin' },
       { name: 'Librarians',      path: '/arivu/librarians',      icon: Users,           permission: 'arivu.admin' },
       { name: 'Activities',      path: '/arivu/activities',      icon: Activity,        permission: 'arivu.admin' },
       { name: 'Training',        path: '/arivu/training',        icon: GraduationCap,   permission: 'arivu.admin' },

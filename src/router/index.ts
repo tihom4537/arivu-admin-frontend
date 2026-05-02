@@ -298,6 +298,12 @@ const router = createRouter({
       meta: { requiresAuth: true, permission: 'arivu.admin' }
     },
     {
+      path: '/arivu/metrics',
+      name: 'arivu-metrics',
+      component: () => import('@/views/arivu/MetricsDashboardView.vue'),
+      meta: { requiresAuth: true, permission: 'arivu.admin' }
+    },
+    {
       path: '/:pathMatch(.*)*',
       name: 'not-found',
       component: () => import('@/views/NotFoundView.vue')
