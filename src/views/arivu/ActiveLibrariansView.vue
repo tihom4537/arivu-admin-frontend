@@ -48,6 +48,11 @@ const WEEK_OPTIONS = computed(() =>
   WEEK_MONDAYS.value.map(formatWeekLabel)
 )
 
+const BOUND_MIN_DATE = new Date(2026, 2, 25)
+const frozenWeeks = computed(() =>
+  WEEK_OPTIONS.value.filter((_, i) => WEEK_MONDAYS.value[i] < BOUND_MIN_DATE)
+)
+
 function parseMondayFromLabel(label: string): Date {
   const m = label.match(/^(\w{3})\s+(\d+)/)
   if (!m) return getLastMonday()
@@ -362,7 +367,7 @@ function classificationColor(c: Classification): string {
                   </div>
                 </div>
                 <div class="al-spacer"></div>
-                <TimeRangeDropdown v-model="selectedWeek" :options="WEEK_OPTIONS" />
+                <TimeRangeDropdown v-model="selectedWeek" :options="WEEK_OPTIONS" :frozen-options="frozenWeeks" />
               </div>
             </div>
           </div>
@@ -440,7 +445,7 @@ function classificationColor(c: Classification): string {
               <span class="al-table-card__sub">Pilot cohort — 90 enrolled librarians</span>
             </div>
             <div class="al-spacer"></div>
-            <TimeRangeDropdown v-model="selectedWeek" :options="WEEK_OPTIONS" />
+            <TimeRangeDropdown v-model="selectedWeek" :options="WEEK_OPTIONS" :frozen-options="frozenWeeks" />
           </div>
 
           <table class="al-table">

@@ -21,6 +21,17 @@ const LABEL_TO_PERIOD = Object.fromEntries(
 ) as Record<string, Period>
 const PERIOD_OPTIONS = Object.values(PERIOD_LABELS)
 
+const BOUND_MIN = new Date(2026, 2, 25)
+const frozenOptions = computed(() => {
+  const today = new Date()
+  const frozen: string[] = []
+  const daysAgo = (d: number) => { const dt = new Date(today); dt.setDate(today.getDate() - d); return dt }
+  if (daysAgo(60)  < BOUND_MIN) frozen.push(PERIOD_LABELS['2-months'])
+  if (daysAgo(90)  < BOUND_MIN) frozen.push(PERIOD_LABELS['3-months'])
+  if (daysAgo(365) < BOUND_MIN) frozen.push(PERIOD_LABELS['1-year'])
+  return frozen
+})
+
 const period   = ref<Period>('1-month')
 const dateFrom = ref('')
 const dateTo   = ref('')
@@ -97,7 +108,7 @@ const lineDatasets = computed<ChartDataset<'line', number[]>[]>(() => [{
 
         <div class="saot-header__controls">
           <div class="saot-dropdown-col">
-            <TimeRangeDropdown v-model="selectedPeriodLabel" :options="PERIOD_OPTIONS" :show-custom="false" />
+            <TimeRangeDropdown v-model="selectedPeriodLabel" :options="PERIOD_OPTIONS" :show-custom="false" :frozen-options="frozenOptions" />
             <div v-if="period === 'custom'" class="saot-date-row">
               <input type="date" v-model="dateFrom" class="saot-date-input" :min="DATE_BOUND_MIN" :max="dateTo || DATE_BOUND_MAX" />
               <span class="saot-date-dash">—</span>

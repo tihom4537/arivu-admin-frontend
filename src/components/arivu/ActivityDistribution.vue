@@ -5,8 +5,19 @@ import '@/lib/charts'
 import type { ChartData, ChartOptions } from 'chart.js'
 import TimeRangeDropdown from '@/components/arivu/TimeRangeDropdown.vue'
 
-const periodOptions = ['Apr 2026', 'Mar 2026', 'Feb 2026', 'Jan 2026', 'Dec 2025', 'Nov 2025']
-const selectedPeriod = ref('Apr 2026')
+const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+function buildMonthOptions(): string[] {
+  const start = new Date(2026, 2, 1) // March 2026
+  const now   = new Date()
+  const end   = new Date(now.getFullYear(), now.getMonth(), 1)
+  const opts: string[] = []
+  for (let d = new Date(end); d >= start; d.setMonth(d.getMonth() - 1)) {
+    opts.push(`${MONTH_NAMES[d.getMonth()]} ${d.getFullYear()}`)
+  }
+  return opts
+}
+const periodOptions  = buildMonthOptions()
+const selectedPeriod = ref(periodOptions[0])
 
 const AGE_PALETTE = [
   { label: 'Children (6–12)',      color: '#34B7F1' },

@@ -46,6 +46,11 @@ const WEEK_MONDAYS = computed(() => {
 
 const WEEK_OPTIONS = computed(() => WEEK_MONDAYS.value.map(formatWeekLabel))
 
+const BOUND_MIN_DATE = new Date(2026, 2, 25)
+const frozenWeeks = computed(() =>
+  WEEK_OPTIONS.value.filter((_, i) => WEEK_MONDAYS.value[i] < BOUND_MIN_DATE)
+)
+
 function parseMondayFromLabel(label: string): Date {
   const m = label.match(/^(\w{3})\s+(\d+)/)
   if (!m) return getLastMonday()
@@ -300,7 +305,7 @@ const supervisors: Supervisor[] = [
               <span class="sav-title-row__heading">Activities Submitted</span>
             </div>
             <div class="sav-spacer"></div>
-            <TimeRangeDropdown v-model="selectedWeek" :options="WEEK_OPTIONS" />
+            <TimeRangeDropdown v-model="selectedWeek" :options="WEEK_OPTIONS" :frozen-options="frozenWeeks" />
           </div>
 
           <!-- Stats bar -->

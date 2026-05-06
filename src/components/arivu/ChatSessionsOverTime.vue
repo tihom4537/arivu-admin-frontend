@@ -23,6 +23,16 @@ const LABEL_TO_PERIOD = Object.fromEntries(
 ) as Record<string, Period>
 const PERIOD_OPTIONS = Object.values(PERIOD_LABELS)
 
+const BOUND_MIN = new Date(2026, 2, 25)
+const frozenOptions = computed(() => {
+  const today = new Date()
+  const frozen: string[] = []
+  const daysAgo = (d: number) => { const dt = new Date(today); dt.setDate(today.getDate() - d); return dt }
+  if (daysAgo(90)  < BOUND_MIN) frozen.push(PERIOD_LABELS['3-months'])
+  if (daysAgo(365) < BOUND_MIN) frozen.push(PERIOD_LABELS['1-year'])
+  return frozen
+})
+
 const activeToggle = ref<Toggle>('total-duration')
 const dateFrom     = ref('')
 const dateTo       = ref('')
@@ -156,7 +166,7 @@ const yAxisLabel = computed(() => {
           >{{ opt.label }}</button>
         </div>
         <div class="cot-controls">
-          <TimeRangeDropdown v-model="selectedPeriodLabel" :options="PERIOD_OPTIONS" :show-custom="false" />
+          <TimeRangeDropdown v-model="selectedPeriodLabel" :options="PERIOD_OPTIONS" :show-custom="false" :frozen-options="frozenOptions" />
           <div v-if="period === 'custom'" class="cot-date-row">
             <input type="date" v-model="dateFrom" class="cot-date-input" :min="DATE_BOUND_MIN" :max="dateTo || DATE_BOUND_MAX" />
             <span class="cot-date-dash">—</span>
