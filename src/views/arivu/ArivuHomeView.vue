@@ -28,7 +28,7 @@ onMounted(async () => {
   } finally {
     metricsLoading.value = false
   }
-}
+})
 
 const navItems = [
   { icon: '📅', label: 'Monthly Circulars',   hasDot: true  },
@@ -44,18 +44,15 @@ const navItems = [
 ]
 
 const metricCards = computed(() => {
-  if (!metricsData.value) {
-    return []
-  }
-  const { active_librarians, activities_submitted, chat_sessions } = metricsData.value
+  const d = metricsData.value
   return [
     {
       label: 'Active Librarians',
-      value: `${active_librarians.active_count} / ${active_librarians.total_librarians}`,
-      subtitle: `${active_librarians.percentage.toFixed(2)}% of total librarians active`,
-      trend: Math.abs(active_librarians.growth_percentage),
+      value: d ? `${d.active_librarians.active_count} / ${d.active_librarians.total_librarians}` : '— / —',
+      subtitle: d ? `${d.active_librarians.percentage.toFixed(2)}% of total librarians active` : 'Loading...',
+      trend: d ? Math.abs(d.active_librarians.growth_percentage) : 0,
       trendLabel: 'vs last week',
-      trendDirection: active_librarians.growth_percentage >= 0 ? ('up' as const) : ('down' as const),
+      trendDirection: (d && d.active_librarians.growth_percentage >= 0) ? ('up' as const) : ('down' as const),
       icon: 'people',
       iconBg: 'bg-[#e8f5f2]',
       iconColor: 'text-[#075e54]',
@@ -63,11 +60,11 @@ const metricCards = computed(() => {
     },
     {
       label: 'Activities Submitted',
-      value: String(activities_submitted.count),
+      value: d ? String(d.activities_submitted.count) : '—',
       subtitle: 'Activities submitted this month',
-      trend: Math.abs(activities_submitted.growth_percentage),
+      trend: d ? Math.abs(d.activities_submitted.growth_percentage) : 0,
       trendLabel: 'vs last month',
-      trendDirection: activities_submitted.growth_percentage >= 0 ? ('up' as const) : ('down' as const),
+      trendDirection: (d && d.activities_submitted.growth_percentage >= 0) ? ('up' as const) : ('down' as const),
       icon: 'description',
       iconBg: 'bg-[#fef3c7]',
       iconColor: 'text-[#b45309]',
@@ -75,11 +72,11 @@ const metricCards = computed(() => {
     },
     {
       label: 'Chat Sessions',
-      value: String(chat_sessions.count),
+      value: d ? String(d.chat_sessions.count) : '—',
       subtitle: 'Distinct chat sessions this month',
-      trend: Math.abs(chat_sessions.growth_percentage),
+      trend: d ? Math.abs(d.chat_sessions.growth_percentage) : 0,
       trendLabel: 'vs last month',
-      trendDirection: chat_sessions.growth_percentage >= 0 ? ('up' as const) : ('down' as const),
+      trendDirection: (d && d.chat_sessions.growth_percentage >= 0) ? ('up' as const) : ('down' as const),
       icon: 'chat',
       iconBg: 'bg-[#dbeafe]',
       iconColor: 'text-[#1e40af]',
