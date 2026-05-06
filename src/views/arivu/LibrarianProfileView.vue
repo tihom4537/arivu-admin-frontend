@@ -778,7 +778,7 @@ const featAvgDurPlugin = {
 }
 
 .lp-id-top {
-  display: flex; align-items: center; gap: 16px;
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
   padding: 18px 20px; border-bottom: 1px solid #e5e7eb;
 }
 
@@ -789,9 +789,9 @@ const featAvgDurPlugin = {
 }
 
 .lp-id-namestack { display: flex; flex-direction: column; gap: 4px; }
-.lp-id-name      { color: #212121; font-size: 22px; font-weight: 600; line-height: 1; white-space: nowrap; }
-.lp-id-loc       { display: flex; align-items: center; gap: 5px; }
-.lp-id-loc span  { color: #757575; font-size: 14px; font-weight: 500; white-space: nowrap; }
+.lp-id-name      { color: #212121; font-size: 22px; font-weight: 600; line-height: 1; }
+.lp-id-loc       { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.lp-id-loc span  { color: #757575; font-size: 14px; font-weight: 500; }
 .lp-id-dot       { color: #9ca3af; }
 
 .lp-id-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
@@ -878,8 +878,8 @@ const featAvgDurPlugin = {
 .lp-ic__icon { font-size: 20px; color: #075e54; }
 
 .lp-ic__main  { display: flex; align-items: center; gap: 12px; }
-.lp-ic__num   { color: #212121; font-size: 38px; font-weight: 600; line-height: 1; flex-shrink: 0; }
-.lp-ic__label { color: #757575; font-size: 22px; font-weight: 500; line-height: 1.2; flex: 1; min-width: 0; }
+.lp-ic__num   { color: #212121; font-size: clamp(24px, 3vw, 38px); font-weight: 600; line-height: 1; flex-shrink: 0; }
+.lp-ic__label { color: #757575; font-size: clamp(16px, 2vw, 22px); font-weight: 500; line-height: 1.2; flex: 1; min-width: 0; }
 
 .lp-ic__sub   { color: #757575; font-size: 14px; line-height: normal; margin: 0; }
 
@@ -1073,10 +1073,10 @@ const featAvgDurPlugin = {
 }
 .lp-ideas-block:last-child { border-right: none; }
 .lp-ideas-block__label { color: #757575; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
-.lp-ideas-block__total { color: #212121; font-size: 42px; font-weight: 600; line-height: 1; }
+.lp-ideas-block__total { color: #212121; font-size: clamp(28px, 3.5vw, 42px); font-weight: 600; line-height: 1; }
 .lp-ideas-block__month { color: #757575; font-size: 14px; }
 .lp-ideas-block--pct .lp-ideas-block__total { display: none; }
-.lp-ideas-block__pct  { color: #075e54; font-size: 42px; font-weight: 700; line-height: 1; }
+.lp-ideas-block__pct  { color: #075e54; font-size: clamp(28px, 3.5vw, 42px); font-weight: 700; line-height: 1; }
 
 /* ── Metric toggle buttons ─────────────────────────────────────────── */
 .lp-metric-toggles {

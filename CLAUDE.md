@@ -186,3 +186,15 @@ Every chart must show axis labels with long CSS arrows that span the full axis l
 - Never use Material Icons or unicode arrows for axis arrows — use CSS border triangles + flex lines
 - The canvas container (`[p]-canvas`) sets `gap: 0` and wraps `[p]-chart-row` + `[p]-x-axis`
 - X-axis row uses `padding-left: 28px` to align with chart col (24px y-axis + 4px gap)
+
+## Date Bounds — Hard Rule
+
+**All date/week/period pickers must restrict selectable dates to: March 25, 2026 → present day (dynamic).**
+
+- `BOUND_MIN = new Date(2026, 2, 25)` / `DATE_BOUND_MIN = '2026-03-25'`
+- `DATE_BOUND_MAX = new Date().toISOString().slice(0, 10)` (recalculated each render)
+- For week pickers (`WeekPickerChip`): a week is disabled if its Sunday < BOUND_MIN **or** its Monday > today
+- For period dropdowns: freeze options whose full range extends before March 25 (e.g. "3 months" frozen while `daysAgo(90) < BOUND_MIN`)
+- For `<input type="date">`: always set `:min="DATE_BOUND_MIN"` and `:max="DATE_BOUND_MAX"`
+- Calendar navigation minimum: March 2026 (`isAtMinMonth = year === 2026 && month === 2`)
+- Never hardcode a fixed end date — always use `new Date()` so the upper bound moves with time

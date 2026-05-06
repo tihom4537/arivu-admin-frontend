@@ -575,10 +575,11 @@ const listLabel = computed(() => activeMetricTab.value === 'power' ? 'TOP 20' : 
   border-radius: 0 0 8px 8px;
   display: flex;
   box-shadow: 0 1px 3px 0 rgba(0,0,0,0.06);
+  overflow-x: auto;
 }
 .als-stat {
   flex: 1 0 0;
-  min-width: 0;
+  min-width: 120px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -587,13 +588,13 @@ const listLabel = computed(() => activeMetricTab.value === 'power' ? 'TOP 20' : 
 }
 .als-stat--border { border-right: 1px solid #e5e7eb; }
 
-.als-stat__value          { font-size: 20px; font-weight: 700; line-height: 1; }
+.als-stat__value          { font-size: clamp(14px, 1.5vw, 20px); font-weight: 700; line-height: 1; }
 .als-stat__value--dark    { color: #212121; }
 .als-stat__value--green   { color: #075e54; }
 .als-stat__value--emerald { color: #16a34a; }
 .als-stat__value--red     { color: #b7131a; }
-.als-stat__label { color: #757575; font-size: 14px; font-weight: 500; }
-.als-stat__sub   { color: #757575; font-size: 14px; }
+.als-stat__label { color: #757575; font-size: clamp(11px, 1.2vw, 14px); font-weight: 500; }
+.als-stat__sub   { color: #757575; font-size: clamp(11px, 1.2vw, 14px); }
 
 /* ── Lower section ───────────────────────────────────────────────────── */
 .als-lower {

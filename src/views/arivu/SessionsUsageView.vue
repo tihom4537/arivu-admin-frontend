@@ -503,19 +503,19 @@ const supervisors: Supervisor[] = [
 /* Stats bar */
 .cs-stats-bar {
   background: white; border-radius: 0 0 8px 8px; display: flex;
-  box-shadow: 0 1px 3px 0 rgba(0,0,0,0.06);
+  box-shadow: 0 1px 3px 0 rgba(0,0,0,0.06); overflow-x: auto;
 }
 .cs-stat {
-  flex: 1 0 0; min-width: 0;
+  flex: 1 0 0; min-width: 120px;
   display: flex; flex-direction: column; align-items: center; gap: 2px;
   padding: 14px 12px;
 }
 .cs-stat--border { border-right: 1px solid #e5e7eb; }
-.cs-stat__value         { font-size: 20px; font-weight: 700; line-height: 1; text-align: center; }
+.cs-stat__value         { font-size: clamp(14px, 1.5vw, 20px); font-weight: 700; line-height: 1; text-align: center; }
 .cs-stat__value--dark   { color: #212121; }
 .cs-stat__value--teal   { color: #075e54; }
-.cs-stat__label { color: #757575; font-size: 14px; font-weight: 500; text-align: center; margin-top: 2px; }
-.cs-stat__sub   { color: #9ca3af; font-size: 14px; text-align: center; }
+.cs-stat__label { color: #757575; font-size: clamp(11px, 1.2vw, 14px); font-weight: 500; text-align: center; margin-top: 2px; }
+.cs-stat__sub   { color: #9ca3af; font-size: clamp(11px, 1.2vw, 14px); text-align: center; }
 
 /* Feature badges inside stats */
 .cs-stat__feature-badge {

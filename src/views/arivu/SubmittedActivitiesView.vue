@@ -539,22 +539,22 @@ const supervisors: Supervisor[] = [
 /* Stats bar */
 .sav-stats-bar {
   background: white; border-radius: 0 0 8px 8px; display: flex;
-  box-shadow: 0 1px 3px 0 rgba(0,0,0,0.06);
+  box-shadow: 0 1px 3px 0 rgba(0,0,0,0.06); overflow-x: auto;
 }
 .sav-stat {
-  flex: 1 0 0; min-width: 0;
+  flex: 1 0 0; min-width: 120px;
   display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 14px 12px;
 }
 .sav-stat--border { border-right: 1px solid #e5e7eb; }
 
-.sav-stat__value          { font-size: 20px; font-weight: 700; line-height: 1.1; text-align: center; }
+.sav-stat__value          { font-size: clamp(14px, 1.5vw, 20px); font-weight: 700; line-height: 1.1; text-align: center; }
 .sav-stat__value--dark    { color: #212121; }
 .sav-stat__value--teal    { color: #075e54; }
 .sav-stat__value--green   { color: #16a34a; }
 .sav-stat__value--text    { font-size: 15px; color: #075e54; }
 
-.sav-stat__label { color: #757575; font-size: 14px; font-weight: 500; text-align: center; }
-.sav-stat__sub   { color: #9ca3af; font-size: 12px; text-align: center; }
+.sav-stat__label { color: #757575; font-size: clamp(11px, 1.2vw, 14px); font-weight: 500; text-align: center; }
+.sav-stat__sub   { color: #9ca3af; font-size: clamp(11px, 1.2vw, 14px); text-align: center; }
 
 /* ── Supervisors table card ───────────────────────────────────────────── */
 .sav-table-card {

@@ -3,10 +3,30 @@ import { ref, computed } from 'vue'
 import type { ChartDataset, ChartOptions, Plugin } from 'chart.js'
 import { Scatter } from 'vue-chartjs'
 import BarChart from '@/components/charts/BarChart.vue'
+import TimeRangeDropdown from '@/components/arivu/TimeRangeDropdown.vue'
 import '@/lib/charts'
 
 type Toggle = 'breadth' | 'frequency' | 'both'
 const activeToggle = ref<Toggle>('both')
+
+// ── Month picker ───────────────────────────────────────────────────────────
+const SHORT_MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+const BOUND_START_YEAR = 2026
+const BOUND_START_MONTH = 3 // April (0-indexed)
+
+const MONTH_OPTIONS = computed<string[]>(() => {
+  const today = new Date()
+  const opts: string[] = []
+  let y = today.getFullYear()
+  let m = today.getMonth()
+  while (y > BOUND_START_YEAR || (y === BOUND_START_YEAR && m >= BOUND_START_MONTH)) {
+    opts.push(`${SHORT_MONTHS[m]} ${y}`)
+    if (m === 0) { m = 11; y-- } else m--
+  }
+  return opts
+})
+
+const selectedMonth = ref(MONTH_OPTIONS.value[0] ?? 'Apr 2026')
 
 // ── Threshold state (scatter) ──────────────────────────────────────────────
 const xThreshold = ref(4)   // avg sessions/week
@@ -321,13 +341,7 @@ function onMouseUp() {
 
     <!-- ── Header ─────────────────────────────────────────────────────── -->
     <div class="ld-header">
-      <div class="ld-header__meta">
-        <div class="ld-header__title-row">
-          <span class="ld-title">Librarian Distribution: Feature Breadth &amp; Usage</span>
-          <span class="ld-badge">Last 30 days</span>
-        </div>
-      </div>
-      <!-- Toggle -->
+      <span class="ld-title">Librarian Distribution: Feature Breadth &amp; Usage</span>
       <div class="ld-toggle">
         <button
           v-for="opt in ([
@@ -341,6 +355,7 @@ function onMouseUp() {
           @click="activeToggle = opt.key"
         >{{ opt.label }}</button>
       </div>
+      <TimeRangeDropdown v-model="selectedMonth" :options="MONTH_OPTIONS" :show-custom="false" />
     </div>
 
     <!-- ── Feature Breadth ────────────────────────────────────────────── -->
@@ -470,26 +485,12 @@ function onMouseUp() {
 .ld-header {
   border-bottom: 1px solid #e5e7eb;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 80px;
   padding: 12px 16px;
 }
-.ld-header__meta { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
-.ld-header__title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.ld-title { color: #212121; font-size: 17px; font-weight: 700; }
-.ld-sub   { color: #757575; font-size: 14px; }
-
-.ld-badge {
-  background: #e8f5f2;
-  color: #075e54;
-  font-size: 12px;
-  font-weight: 600;
-  padding: 2px 8px;
-  border-radius: 20px;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
+.ld-title { color: #212121; font-size: 17px; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
 
 /* ── Toggle ──────────────────────────────────────────────────────────── */
 .ld-toggle {

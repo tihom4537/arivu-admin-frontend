@@ -658,12 +658,12 @@ function classificationColor(c: Classification): string {
 .al-stats-panel {
   background: white; border-radius: 0 0 8px 8px;
   box-shadow: 0 1px 3px 0 rgba(0,0,0,0.06);
-  display: flex; min-height: 140px;
+  display: flex; flex-wrap: wrap; min-height: 140px;
 }
 
 /* Left column */
 .al-stats-left {
-  flex: 0 0 38%; border-right: 1px solid #e5e7eb;
+  flex: 0 0 38%; min-width: 280px; border-right: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb;
   display: flex; flex-direction: column; justify-content: center;
   gap: 0; padding: 20px 24px;
 }
@@ -674,7 +674,7 @@ function classificationColor(c: Classification): string {
 
 /* Right column */
 .al-stats-right {
-  flex: 1 1 0; min-width: 0;
+  flex: 1 1 0; min-width: 280px;
   display: flex; flex-direction: column; padding: 16px 20px 12px;
 }
 .al-donut-area {
@@ -721,6 +721,8 @@ function classificationColor(c: Classification): string {
   color: #757575; font-size: 14px; font-weight: 600; text-align: left;
   padding: 8px 12px; border-bottom: 1px solid #e5e7eb; white-space: nowrap;
 }
+.al-table__th:first-child { padding-left: 16px; }
+.al-table__th:last-child  { padding-right: 16px; }
 .al-table__th--name { width: 200px; }
 .al-table__th--num  { text-align: center; }
 .al-table__th-sub   { font-size: 12px; font-weight: 400; color: #9ca3af; }
@@ -732,6 +734,8 @@ function classificationColor(c: Classification): string {
 .al-table__row--selected    { background: #f0fdf4; border-left: 3px solid #075e54; }
 
 .al-table__td         { padding: 10px 12px; color: #212121; vertical-align: middle; }
+.al-table__td:first-child { padding-left: 16px; }
+.al-table__td:last-child  { padding-right: 16px; }
 .al-table__td--name   { display: flex; align-items: center; gap: 8px; }
 .al-table__td--gp     { color: #757575; font-size: 14px; }
 .al-table__td--muted  { color: #757575; }

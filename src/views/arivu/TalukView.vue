@@ -239,6 +239,7 @@ function goBack() { router.back() }
             <div class="tv-spacer"></div>
           </div>
 
+          <div class="tv-table-scroll">
           <table class="tv-table">
             <thead>
               <tr class="tv-table__head-row">
@@ -288,6 +289,7 @@ function goBack() { router.back() }
               </tr>
             </tbody>
           </table>
+          </div>
 
           <div class="tv-table-card__footer">
             Showing {{ librarians.length }} of {{ librarians.length }} librarians in {{ talukName }} Taluk
@@ -435,21 +437,21 @@ function goBack() { router.back() }
 /* Stats bar */
 .tv-stats-bar {
   background: white; border-radius: 0 0 8px 8px; display: flex;
-  box-shadow: 0 1px 3px 0 rgba(0,0,0,0.06);
+  box-shadow: 0 1px 3px 0 rgba(0,0,0,0.06); overflow-x: auto;
 }
 .tv-stat {
-  flex: 1 0 0; min-width: 0;
+  flex: 1 0 0; min-width: 120px;
   display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 16px;
 }
 .tv-stat--border { border-right: 1px solid #e5e7eb; }
 
-.tv-stat__value          { font-size: 20px; font-weight: 700; line-height: 1; }
+.tv-stat__value          { font-size: clamp(14px, 1.5vw, 20px); font-weight: 700; line-height: 1; }
 .tv-stat__value--dark    { color: #212121; }
 .tv-stat__value--teal    { color: #075e54; }
 .tv-stat__value--green   { color: #16a34a; }
 .tv-stat__value--red     { color: #b7131a; }
-.tv-stat__label { color: #757575; font-size: 14px; font-weight: 500; text-align: center; }
-.tv-stat__sub   { color: #757575; font-size: 14px; text-align: center; }
+.tv-stat__label { color: #757575; font-size: clamp(11px, 1.2vw, 14px); font-weight: 500; text-align: center; }
+.tv-stat__sub   { color: #757575; font-size: clamp(11px, 1.2vw, 14px); text-align: center; }
 
 /* ── Chart card ──────────────────────────────────────────────────────── */
 .tv-chart-card {
@@ -522,6 +524,9 @@ function goBack() { router.back() }
   box-shadow: 0 2px 6px 0 rgba(0,0,0,0.07);
   display: flex; flex-direction: column; flex-shrink: 0; overflow: hidden;
 }
+.tv-table-scroll {
+  overflow-x: auto; -webkit-overflow-scrolling: touch;
+}
 .tv-table-card__header {
   border-bottom: 1px solid #e5e7eb;
   display: flex; align-items: center; padding: 12px 16px; gap: 12px;
@@ -531,13 +536,15 @@ function goBack() { router.back() }
 .tv-table-card__sub    { color: #757575; font-size: 14px; }
 
 .tv-table {
-  width: 100%; border-collapse: collapse; font-size: 14px;
+  width: 100%; min-width: 800px; border-collapse: collapse; font-size: 14px;
 }
 .tv-table__head-row { background: #f9fafb; }
 .tv-table__th {
   color: #757575; font-size: 14px; font-weight: 600; text-align: left;
   padding: 8px 12px; border-bottom: 1px solid #e5e7eb; white-space: nowrap;
 }
+.tv-table__th:first-child { padding-left: 16px; }
+.tv-table__th:last-child  { padding-right: 16px; }
 .tv-table__th--name { width: 200px; }
 .tv-table__th--num  { text-align: center; }
 
@@ -548,6 +555,8 @@ function goBack() { router.back() }
 .tv-table__row--selected    { background: #f0fdf4; border-left: 3px solid #075e54; }
 
 .tv-table__td         { padding: 10px 12px; color: #212121; vertical-align: middle; }
+.tv-table__td:first-child { padding-left: 16px; }
+.tv-table__td:last-child  { padding-right: 16px; }
 .tv-table__td--name   { display: flex; align-items: center; gap: 8px; }
 .tv-table__td--gp     { color: #757575; font-size: 14px; }
 .tv-table__td--muted  { color: #757575; }

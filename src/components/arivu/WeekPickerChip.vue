@@ -241,8 +241,9 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
 .wpc-cal__cell {
   text-align: center; font-size: 13px; color: #212121; padding: 6px 2px; line-height: 1;
 }
-.wpc-cal__cell--out { color: #c6c6c6; }
-.wpc-cal__row--selected .wpc-cal__cell--out { color: rgba(255,255,255,0.5); }
-.wpc-cal__row--disabled { opacity: 0.3; cursor: not-allowed; }
+.wpc-cal__cell--out { color: #adb5bd; }
+.wpc-cal__row:not(.wpc-cal__row--disabled):hover .wpc-cal__cell--out { color: #4b5563; }
+.wpc-cal__row--selected .wpc-cal__cell--out { color: rgba(255,255,255,0.6); }
+.wpc-cal__row--disabled { opacity: 0.25; cursor: not-allowed; }
 .wpc-cal__row--disabled:hover { background: transparent !important; }
 </style>

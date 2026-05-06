@@ -272,38 +272,6 @@ const yAxisLabel = computed(() => {
   gap: 8px;
 }
 
-/* ── Period dropdown ─────────────────────────────────────────────────── */
-.cot-period-wrap {
-  position: relative;
-  display: flex;
-  align-items: center;
-  border: 1px solid #c6c6c6;
-  border-radius: 8px;
-  padding: 0 8px 0 10px;
-  flex-shrink: 0;
-}
-.cot-period-select {
-  appearance: none;
-  border: none;
-  background: transparent;
-  outline: none;
-  font-size: 14px;
-  color: #212121;
-  font-family: inherit;
-  cursor: pointer;
-  padding: 5px 20px 5px 0;
-}
-.cot-period-caret {
-  position: absolute;
-  right: 4px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 16px;
-  height: 16px;
-  color: #212121;
-  pointer-events: none;
-}
-
 /* ── Date inputs ─────────────────────────────────────────────────────── */
 .cot-date-input {
   border: 1px solid #c6c6c6;

@@ -632,15 +632,15 @@ const supervisors: Supervisor[] = [
 /* ── Stats bar ─────────────────────────────────────────────────────────── */
 .mv-stats-bar {
   background: white; border-radius: 0 0 8px 8px;
-  box-shadow: 0 1px 3px 0 rgba(0,0,0,0.06); display: flex;
+  box-shadow: 0 1px 3px 0 rgba(0,0,0,0.06); display: flex; overflow-x: auto;
 }
 .mv-stat {
-  flex: 1 0 0; min-width: 0;
+  flex: 1 0 0; min-width: 120px;
   display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 14px 12px;
 }
 .mv-stat--border { border-right: 1px solid #e5e7eb; }
-.mv-stat__label { color: #757575; font-size: 14px; font-weight: 500; text-align: center; line-height: 1.3; }
-.mv-stat__value { font-size: 20px; font-weight: 700; line-height: 1.1; color: #212121; text-align: center; }
+.mv-stat__label { color: #757575; font-size: clamp(11px, 1.2vw, 14px); font-weight: 500; text-align: center; line-height: 1.3; }
+.mv-stat__value { font-size: clamp(14px, 1.5vw, 20px); font-weight: 700; line-height: 1.1; color: #212121; text-align: center; }
 .mv-stat__value--teal { color: #075e54; }
 
 /* ── Shared: Showing Time Range control ────────────────────────────────── */

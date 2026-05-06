@@ -458,10 +458,10 @@ const chartDatasets = computed(() => {
   flex-shrink: 0;
 }
 
-/* KPI cards grid — 3 equal columns */
+/* KPI cards grid — responsive, min 260px per card */
 .ah-cards-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 14px;
 }
 .ah-card-wrapper {
