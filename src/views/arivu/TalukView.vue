@@ -462,7 +462,7 @@ function goBack() { router.back() }
   display: flex; align-items: center; padding: 12px 16px; gap: 16px;
 }
 .tv-chart-card__titles { display: flex; flex-direction: column; gap: 3px; }
-.tv-chart-card__title  { color: #212121; font-size: 14px; font-weight: 700; white-space: nowrap; }
+.tv-chart-card__title  { color: #212121; font-size: 17px; font-weight: 700; white-space: nowrap; }
 .tv-chart-card__trend  { display: flex; align-items: center; gap: 4px; font-size: 14px; }
 .tv-chart-card__trend-label { color: #757575; }
 .tv-chart-card__trend-up    { color: #16a34a; font-weight: 700; }
@@ -479,6 +479,7 @@ function goBack() { router.back() }
   font-size: 14px; color: #757575; font-weight: 400; cursor: pointer;
   font-family: 'Noto Sans', sans-serif; transition: all 0.15s;
 }
+.tv-toggle__btn:not(.tv-toggle__btn--active):hover { background: #f0faf8; }
 .tv-toggle__btn--active {
   background: white; box-shadow: 0 1px 2px 0 rgba(0,0,0,0.08);
   color: #075e54; font-weight: 700;

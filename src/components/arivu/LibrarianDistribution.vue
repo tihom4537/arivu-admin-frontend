@@ -63,7 +63,41 @@ const freqOptions = computed<Partial<ChartOptions<'bar'>>>(() => ({
 // ── Scatter data — 90 librarians ───────────────────────────────────────────
 // x = avg sessions/week, y = feature breadth (1–7)
 
-const SCATTER_DATA: { x: number; y: number }[] = [
+const LIBRARIAN_NAMES = [
+  // Power Users (12)
+  'Meenakshi Babu', 'Rajesh Kumar', 'Vijayalakshmi S.', 'Manjunath N.',
+  'Gayathri Rao', 'Srinivas Naik', 'Kavitha Devi', 'Kavitha R.',
+  'Suma M.', 'Priya Ramesh', 'Rekha N.', 'Venkatesh Babu',
+  // Curious but infrequent (13)
+  'Basavaraju K.', 'Latha Kumar', 'Vasantha Rani', 'Pushpa Devi',
+  'Hanumesh M.', 'Mahesh H.', 'Nirmala S.', 'Savitha V.',
+  'Suresh Patil', 'Ganesh N.', 'Manjula J.', 'Lokesh D.',
+  'Sarala Rao',
+  // Habitual but narrow (20)
+  'Vidya K.', 'Praveen G.', 'Harish B.', 'Kamala M.',
+  'Deepa Hegde', 'Nagesh G.', 'Ramesh M.', 'Usha Lakshmi',
+  'Girish S.', 'Pushpalatha', 'Ashwini L.', 'Mohan Das',
+  'Bhavana R.', 'Santosh S.', 'Manjula D.', 'Raghu B.',
+  'Swathi G.', 'Kavya P.', 'Divya P.', 'Hemavathi A.',
+  // Needs attention (15)
+  'Nagaraj K.', 'Prabha C.', 'Anand B.', 'Mahadevan B.',
+  'Shruthi U.', 'Thippeswamy N.', 'Vinayaka N.', 'Gururaj K.',
+  'Rohini D.', 'Jayamma S.', 'Krishna Babu', 'Sowmya C.',
+  'Parvathi K.', 'Dinesh N.', 'Lalitha Rani',
+  // Middle ground (30)
+  'Basamma M.', 'Rangaswamy S.', 'Anitha N.', 'Ravi S.',
+  'Geetha M.', 'Usha K.', 'Shobha K.', 'Muniraju K.',
+  'Roopa H.', 'Channappa', 'Vimala L.', 'Siddappa B.',
+  'Nalini M.', 'Thimmappa S.', 'Komala N.', 'Govinda L.',
+  'Radha G.', 'Basavanna N.', 'Mahadevi L.', 'Sunitha L.',
+  'Kempamma S.', 'Honnamma N.', 'Malathi S.', 'Lalitha G.',
+  'Puttamma B.', 'Mariyamma G.', 'Gangamma S.', 'Bhagamma S.',
+  'Kamakshi L.', 'Devamma S.',
+]
+
+type ScatterPoint = { x: number; y: number; name: string }
+
+const SCATTER_RAW: { x: number; y: number }[] = [
   // Power Users: high breadth (5–7), high freq (7–13) — 12
   { x: 11.2, y: 7 }, { x: 10.8, y: 7 }, { x: 12.1, y: 6 }, { x:  9.5, y: 7 },
   { x: 10.2, y: 6 }, { x: 11.8, y: 6 }, { x:  8.9, y: 7 }, { x:  9.8, y: 5 },
@@ -94,6 +128,8 @@ const SCATTER_DATA: { x: number; y: number }[] = [
   { x: 4.5, y: 4 }, { x: 3.1, y: 3 }, { x: 5.7, y: 4 }, { x: 4.0, y: 5 },
   { x: 3.8, y: 4 }, { x: 5.9, y: 3 },
 ]
+
+const SCATTER_DATA: ScatterPoint[] = SCATTER_RAW.map((pt, i) => ({ ...pt, name: LIBRARIAN_NAMES[i] }))
 
 // Dot colors reactive to thresholds
 const scatterColors = computed(() =>
@@ -197,8 +233,8 @@ const scatterOptions = computed<ChartOptions<'scatter'>>(() => ({
     tooltip: {
       callbacks: {
         label(ctx) {
-          const pt = ctx.raw as { x: number; y: number }
-          return `${pt.x.toFixed(1)} sessions/wk · breadth: ${pt.y}`
+          const pt = ctx.raw as ScatterPoint
+          return [pt.name, `${pt.x.toFixed(1)} sessions/wk · breadth: ${pt.y}`]
         },
       },
     },
@@ -441,7 +477,7 @@ function onMouseUp() {
 }
 .ld-header__meta { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
 .ld-header__title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.ld-title { color: #212121; font-size: 14px; font-weight: 700; }
+.ld-title { color: #212121; font-size: 17px; font-weight: 700; }
 .ld-sub   { color: #757575; font-size: 14px; }
 
 .ld-badge {
@@ -478,7 +514,7 @@ function onMouseUp() {
 }
 .ld-toggle__btn:last-child { border-right: none; }
 .ld-toggle__btn--active { background: #075e54; color: white; }
-.ld-toggle__btn:not(.ld-toggle__btn--active):hover { background: #f9fafb; color: #212121; }
+.ld-toggle__btn:not(.ld-toggle__btn--active):hover { background: #f0faf8; }
 
 /* ── Canvas area ─────────────────────────────────────────────────────── */
 .ld-canvas { padding: 12px 16px 0; display: flex; flex-direction: column; gap: 0; }
@@ -516,7 +552,7 @@ function onMouseUp() {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 20px;
-  padding: 8px 16px 4px;
+  padding: 8px 16px 16px;
 }
 .ld-legend__item { display: flex; align-items: center; gap: 6px; }
 .ld-legend__dot {

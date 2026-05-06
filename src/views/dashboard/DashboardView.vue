@@ -76,6 +76,10 @@ import type { DateRange } from 'reka-ui'
 import { CalendarDate } from '@internationalized/date'
 import { useToast } from '@/components/ui/toast'
 
+const DATE_MIN = new CalendarDate(2026, 3, 25)
+const _today = new Date()
+const DATE_MAX = new CalendarDate(_today.getFullYear(), _today.getMonth() + 1, _today.getDate())
+
 const { toast } = useToast()
 const { t } = useI18n()
 const authStore = useAuthStore()
@@ -864,6 +868,8 @@ onMounted(() => {
               <SelectItem value="7days" class="text-white/70 focus:bg-white/[0.08] focus:text-white light:text-gray-700 light:focus:bg-gray-100">{{ $t('dashboard.last7Days') }}</SelectItem>
               <SelectItem value="30days" class="text-white/70 focus:bg-white/[0.08] focus:text-white light:text-gray-700 light:focus:bg-gray-100">{{ $t('dashboard.last30Days') }}</SelectItem>
               <SelectItem value="this_month" class="text-white/70 focus:bg-white/[0.08] focus:text-white light:text-gray-700 light:focus:bg-gray-100">{{ $t('dashboard.thisMonth') }}</SelectItem>
+              <SelectItem value="3months" disabled class="text-white/30 cursor-not-allowed light:text-gray-400">Last 3 Months</SelectItem>
+              <SelectItem value="1year" disabled class="text-white/30 cursor-not-allowed light:text-gray-400">Last Year</SelectItem>
               <SelectItem value="custom" class="text-white/70 focus:bg-white/[0.08] focus:text-white light:text-gray-700 light:focus:bg-gray-100">{{ $t('dashboard.customRange') }}</SelectItem>
             </SelectContent>
           </Select>
@@ -877,7 +883,7 @@ onMounted(() => {
             </PopoverTrigger>
             <PopoverContent class="w-auto p-4 bg-[#141414] border-white/[0.08] light:bg-white light:border-gray-200" align="end">
               <div class="space-y-4">
-                <RangeCalendar v-model="customDateRange" :number-of-months="2" />
+                <RangeCalendar v-model="customDateRange" :number-of-months="2" :min-value="DATE_MIN" :max-value="DATE_MAX" />
                 <Button class="w-full" @click="applyCustomRange" :disabled="!customDateRange.start || !customDateRange.end">
                   {{ $t('dashboard.applyRange') }}
                 </Button>

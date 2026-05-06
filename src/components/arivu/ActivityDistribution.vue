@@ -1,18 +1,12 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed } from 'vue'
 import { Doughnut } from 'vue-chartjs'
 import '@/lib/charts'
 import type { ChartData, ChartOptions } from 'chart.js'
+import TimeRangeDropdown from '@/components/arivu/TimeRangeDropdown.vue'
 
 const periodOptions = ['Apr 2026', 'Mar 2026', 'Feb 2026', 'Jan 2026', 'Dec 2025', 'Nov 2025']
 const selectedPeriod = ref('Apr 2026')
-const showDropdown = ref(false)
-
-function onDocClick(e: MouseEvent) {
-  if (!(e.target as HTMLElement).closest('.adist-period-chip')) showDropdown.value = false
-}
-onMounted(() => document.addEventListener('click', onDocClick))
-onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
 
 const AGE_PALETTE = [
   { label: 'Children (6–12)',      color: '#34B7F1' },
@@ -91,19 +85,7 @@ const doughnutOptions: ChartOptions<'doughnut'> = {
     <!-- Header -->
     <div class="adist-header">
       <span class="adist-title">Activity Distribution</span>
-      <div class="adist-period-chip" @click.stop="showDropdown = !showDropdown">
-        <span class="adist-period-chip__label">{{ selectedPeriod }}</span>
-        <span class="material-icons adist-period-chip__icon">expand_more</span>
-        <div v-if="showDropdown" class="adist-period-dropdown">
-          <div
-            v-for="opt in periodOptions"
-            :key="opt"
-            class="adist-period-dropdown__item"
-            :class="{ 'adist-period-dropdown__item--active': opt === selectedPeriod }"
-            @click.stop="selectedPeriod = opt; showDropdown = false"
-          >{{ opt }}</div>
-        </div>
-      </div>
+      <TimeRangeDropdown v-model="selectedPeriod" :options="periodOptions" :show-custom="false" />
     </div>
 
     <!-- Three donuts -->
@@ -175,7 +157,7 @@ const doughnutOptions: ChartOptions<'doughnut'> = {
   display: flex; align-items: center; justify-content: space-between;
   padding: 12px 16px;
 }
-.adist-title { color: #212121; font-size: 14px; font-weight: 700; }
+.adist-title { color: #212121; font-size: 17px; font-weight: 700; }
 
 /* Period chip */
 .adist-period-chip {

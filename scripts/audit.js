@@ -399,6 +399,32 @@ has1440.length > 0
   ? pass("1440px frame width referenced in codebase")
   : fail("1440px frame width not found — ensure layout uses 1440px max-width");
 
+// ─── SECTION 9: Page header & stats bar standards ────────────────────────────
+//
+// Standalone Arivu views use a value-first stats bar pattern (from SubmittedActivitiesView):
+//   value (20px, 700) → label (14px, 500) → optional sub/trend
+// This guards against reverting to the old label-first / 12px-label / 18px-value pattern.
+
+console.log("\n── 9. Page header & stats bar standards ────────────────────────");
+
+// Stat label must be 14px, not 12px
+const statLabelSmallHits = grepWithLines(
+  arivu_views.filter((f) => f.endsWith(".vue")),
+  "stat__label.*font-size:\\s*12px|font-size:\\s*12px.*stat__label"
+);
+statLabelSmallHits.length === 0
+  ? pass("Stat labels use 14px font-size (not 12px) in page stats bars")
+  : fail("Stat label font-size should be 14px — old 12px pattern found", statLabelSmallHits);
+
+// Stat value must be 20px, not 18px
+const statValueSmallHits = grepWithLines(
+  arivu_views.filter((f) => f.endsWith(".vue")),
+  "stat__value.*font-size:\\s*18px|font-size:\\s*18px.*stat__value"
+);
+statValueSmallHits.length === 0
+  ? pass("Stat values use 20px font-size (not 18px) in page stats bars")
+  : fail("Stat value font-size should be 20px — old 18px pattern found", statValueSmallHits);
+
 // ─── Summary ─────────────────────────────────────────────────────────────────
 
 console.log("\n────────────────────────────────────────────────────────────");

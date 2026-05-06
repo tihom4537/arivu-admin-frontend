@@ -1,14 +1,76 @@
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useArivuUiStore } from '@/stores/arivu-ui'
 import SubmittedActivitiesOverTime from '@/components/arivu/SubmittedActivitiesOverTime.vue'
 import ActivityDistribution from '@/components/arivu/ActivityDistribution.vue'
 import ActivitySubmissionConsistency from '@/components/arivu/ActivitySubmissionConsistency.vue'
 import MoreDetailsLink from '@/components/arivu/MoreDetailsLink.vue'
+import TimeRangeDropdown from '@/components/arivu/TimeRangeDropdown.vue'
 
 const arivuUi = useArivuUiStore()
 const { isSidebarCollapsed } = storeToRefs(arivuUi)
+
+// ── Week filter ────────────────────────────────────────────────────────────
+const CAL_SHORT_MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+
+function formatWeekLabel(monday: Date): string {
+  const sunday = new Date(monday)
+  sunday.setDate(sunday.getDate() + 6)
+  if (monday.getMonth() === sunday.getMonth()) {
+    return `${CAL_SHORT_MONTHS[monday.getMonth()]} ${monday.getDate()}–${sunday.getDate()}`
+  }
+  return `${CAL_SHORT_MONTHS[monday.getMonth()]} ${monday.getDate()}–${CAL_SHORT_MONTHS[sunday.getMonth()]} ${sunday.getDate()}`
+}
+
+function getLastMonday(): Date {
+  const today = new Date()
+  const dow = today.getDay()
+  const lastSunday = new Date(today)
+  lastSunday.setDate(today.getDate() - (dow === 0 ? 7 : dow))
+  const lastMonday = new Date(lastSunday)
+  lastMonday.setDate(lastSunday.getDate() - 6)
+  return lastMonday
+}
+
+const WEEK_MONDAYS = computed(() => {
+  const lastMonday = getLastMonday()
+  const mondays: Date[] = []
+  for (let i = 3; i >= 0; i--) {
+    const m = new Date(lastMonday)
+    m.setDate(lastMonday.getDate() - i * 7)
+    mondays.push(m)
+  }
+  return mondays
+})
+
+const WEEK_OPTIONS = computed(() => WEEK_MONDAYS.value.map(formatWeekLabel))
+
+function parseMondayFromLabel(label: string): Date {
+  const m = label.match(/^(\w{3})\s+(\d+)/)
+  if (!m) return getLastMonday()
+  const monthIdx = CAL_SHORT_MONTHS.indexOf(m[1])
+  const day = parseInt(m[2])
+  const now = new Date()
+  let year = now.getFullYear()
+  const candidate = new Date(year, monthIdx, day)
+  const sixMonthsAhead = new Date(now)
+  sixMonthsAhead.setMonth(now.getMonth() + 6)
+  if (candidate > sixMonthsAhead) year--
+  return new Date(year, monthIdx, day)
+}
+
+const selectedMonday = ref<Date>(WEEK_MONDAYS.value[WEEK_MONDAYS.value.length - 1])
+
+const selectedWeek = computed({
+  get: () => formatWeekLabel(selectedMonday.value),
+  set: (label: string) => {
+    const idx = WEEK_OPTIONS.value.indexOf(label)
+    selectedMonday.value = idx !== -1
+      ? WEEK_MONDAYS.value[idx]
+      : parseMondayFromLabel(label)
+  },
+})
 
 const navItems = [
   { icon: '📅', label: 'Monthly Circulars',   hasDot: true  },
@@ -25,13 +87,6 @@ const navItems = [
 
 const periodOptions = ['Apr 2026', 'Mar 2026', 'Feb 2026', 'Jan 2026', 'Dec 2025', 'Nov 2025']
 const selectedPeriod = ref('Apr 2026')
-const showPeriodDropdown = ref(false)
-
-function onDocClick(e: MouseEvent) {
-  if (!(e.target as HTMLElement).closest('.sav-period-chip')) showPeriodDropdown.value = false
-}
-onMounted(() => document.addEventListener('click', onDocClick))
-onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
 
 interface Supervisor {
   initials: string
@@ -245,19 +300,7 @@ const supervisors: Supervisor[] = [
               <span class="sav-title-row__heading">Activities Submitted</span>
             </div>
             <div class="sav-spacer"></div>
-            <div class="sav-period-chip" @click.stop="showPeriodDropdown = !showPeriodDropdown">
-              <span class="sav-period-chip__label">{{ selectedPeriod }}</span>
-              <span class="material-icons sav-period-chip__icon">expand_more</span>
-              <div v-if="showPeriodDropdown" class="sav-period-dropdown">
-                <div
-                  v-for="opt in periodOptions"
-                  :key="opt"
-                  class="sav-period-dropdown__item"
-                  :class="{ 'sav-period-dropdown__item--active': opt === selectedPeriod }"
-                  @click.stop="selectedPeriod = opt; showPeriodDropdown = false"
-                >{{ opt }}</div>
-              </div>
-            </div>
+            <TimeRangeDropdown v-model="selectedWeek" :options="WEEK_OPTIONS" />
           </div>
 
           <!-- Stats bar -->
@@ -269,7 +312,7 @@ const supervisors: Supervisor[] = [
             <div class="sav-stat sav-stat--border">
               <span class="sav-stat__value sav-stat__value--dark">32</span>
               <span class="sav-stat__label">Star Librarians</span>
-              <span class="sav-stat__sub">≥ 1 activity per week</span>
+              <span class="sav-stat__sub">≥ 1 activity in the last week</span>
             </div>
             <div class="sav-stat sav-stat--border">
               <span class="sav-stat__value sav-stat__value--green">36 %</span>
@@ -314,8 +357,8 @@ const supervisors: Supervisor[] = [
                 <th class="sav-table__th sav-table__th--name">Name</th>
                 <th class="sav-table__th sav-table__th--gp">Gram Panchayat</th>
                 <th class="sav-table__th sav-table__th--narrow">Total Activities</th>
-                <th class="sav-table__th sav-table__th--narrow">Avg / Month</th>
-                <th class="sav-table__th sav-table__th--narrow">Avg Last Month</th>
+                <th class="sav-table__th sav-table__th--narrow">Avg Activities / Month</th>
+                <th class="sav-table__th sav-table__th--narrow">Avg Activities Last Month</th>
                 <th class="sav-table__th sav-table__th--chip">Top Age Group</th>
                 <th class="sav-table__th sav-table__th--chip">Top Activity Type</th>
                 <th class="sav-table__th sav-table__th--narrow">Stars (last month)</th>
@@ -334,7 +377,7 @@ const supervisors: Supervisor[] = [
                 </td>
                 <td class="sav-table__td sav-table__td--muted">{{ sup.gramPanchayat }}</td>
                 <td class="sav-table__td sav-table__td--center sav-table__td--bold">{{ sup.totalActivities }}</td>
-                <td class="sav-table__td sav-table__td--center">{{ sup.avgPerMonth.toFixed(1) }}</td>
+                <td class="sav-table__td sav-table__td--center">{{ Math.round(sup.avgPerMonth) }}</td>
                 <td class="sav-table__td sav-table__td--center">{{ sup.avgLastMonth }}</td>
                 <td class="sav-table__td">
                   <span v-if="sup.topAgeGroup !== '—'" class="sav-chip sav-chip--blue">{{ sup.topAgeGroup }}</span>
@@ -522,23 +565,23 @@ const supervisors: Supervisor[] = [
 .sav-table-card__title  { color: #212121; font-size: 14px; font-weight: 700; }
 .sav-table-card__sub    { color: #757575; font-size: 14px; }
 
-.sav-table-scroll { overflow-x: auto; }
-.sav-table { width: 100%; min-width: 900px; border-collapse: collapse; font-size: 14px; table-layout: fixed; }
+.sav-table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.sav-table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 14px; table-layout: fixed; }
 .sav-table__head-row { background: #f9fafb; }
 .sav-table__th {
-  color: #757575; font-size: 14px; font-weight: 600; text-align: left;
-  padding: 8px 8px; border-bottom: 1px solid #e5e7eb; white-space: nowrap; vertical-align: bottom;
+  color: #757575; font-size: 13px; font-weight: 600; text-align: left;
+  padding: 8px 6px; border-bottom: 1px solid #e5e7eb; white-space: nowrap; vertical-align: bottom;
 }
-.sav-table__th--name   { width: 150px; white-space: nowrap; }
-.sav-table__th--gp     { width: 130px; }
-.sav-table__th--narrow { width: 68px; white-space: normal; line-height: 1.3; text-align: center; }
-.sav-table__th--chip   { width: 136px; }
-.sav-table__th--action { width: 80px; text-align: center; }
+.sav-table__th--name   { width: 130px; white-space: nowrap; }
+.sav-table__th--gp     { width: 110px; }
+.sav-table__th--narrow { width: 58px; white-space: normal; line-height: 1.3; text-align: center; }
+.sav-table__th--chip   { width: 115px; }
+.sav-table__th--action { width: 70px; text-align: center; }
 
 .sav-table__row { border-bottom: 1px solid #e5e7eb; transition: background 0.1s; }
 .sav-table__row:hover { background: #f9fafb; }
 
-.sav-table__td         { padding: 10px 12px; color: #212121; vertical-align: middle; text-align: left; }
+.sav-table__td         { padding: 9px 6px; color: #212121; vertical-align: middle; text-align: left; }
 .sav-table__td--name   { display: flex; align-items: center; gap: 8px; }
 .sav-table__td--muted  { color: #757575; font-size: 14px; }
 .sav-table__td--center { text-align: center; }

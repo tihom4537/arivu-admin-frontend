@@ -39,6 +39,11 @@ import {
 } from 'lucide-vue-next'
 import type { DateRange } from 'reka-ui'
 import { CalendarDate } from '@internationalized/date'
+
+const DATE_MIN = new CalendarDate(2026, 3, 25)
+const _today = new Date()
+const DATE_MAX = new CalendarDate(_today.getFullYear(), _today.getMonth() + 1, _today.getDate())
+
 // Centralized Chart.js setup (registered once)
 import { Line, Bar, Doughnut } from '@/lib/charts'
 
@@ -469,6 +474,8 @@ void _displayStats.value // Suppress unused warning
               <SelectItem value="7days">{{ $t('agentAnalytics.last7Days') }}</SelectItem>
               <SelectItem value="30days">{{ $t('agentAnalytics.last30Days') }}</SelectItem>
               <SelectItem value="this_month">{{ $t('agentAnalytics.thisMonth') }}</SelectItem>
+              <SelectItem value="3months" disabled class="opacity-40 cursor-not-allowed">Last 3 Months</SelectItem>
+              <SelectItem value="1year" disabled class="opacity-40 cursor-not-allowed">Last Year</SelectItem>
               <SelectItem value="custom">{{ $t('agentAnalytics.customRange') }}</SelectItem>
             </SelectContent>
           </Select>
@@ -482,7 +489,7 @@ void _displayStats.value // Suppress unused warning
             </PopoverTrigger>
             <PopoverContent class="w-auto p-4" align="end">
               <div class="space-y-4">
-                <RangeCalendar v-model="customDateRange" :number-of-months="2" />
+                <RangeCalendar v-model="customDateRange" :number-of-months="2" :min-value="DATE_MIN" :max-value="DATE_MAX" />
                 <Button class="w-full" @click="applyCustomRange" :disabled="!customDateRange.start || !customDateRange.end">
                   {{ $t('agentAnalytics.applyRange') }}
                 </Button>

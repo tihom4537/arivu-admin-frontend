@@ -3,12 +3,33 @@ import { ref, computed } from 'vue'
 import type { ChartDataset } from 'chart.js'
 import BarChart from '@/components/charts/BarChart.vue'
 import MoreDetailsLink from '@/components/arivu/MoreDetailsLink.vue'
+import TimeRangeDropdown from '@/components/arivu/TimeRangeDropdown.vue'
 
 type Period = 'this-week' | 'last-week' | '1-month' | '3-months' | 'custom'
+
+const PERIOD_LABELS: Record<Period, string> = {
+  'this-week': 'This week',
+  'last-week': 'Last week',
+  '1-month':   'This month',
+  '3-months':  'Last 3 months',
+  'custom':    'Custom',
+}
+const LABEL_TO_PERIOD = Object.fromEntries(
+  Object.entries(PERIOD_LABELS).map(([k, v]) => [v, k as Period])
+) as Record<string, Period>
+const PERIOD_OPTIONS = Object.values(PERIOD_LABELS)
 
 const period   = ref<Period>('1-month')
 const dateFrom = ref('')
 const dateTo   = ref('')
+
+const selectedPeriodLabel = computed({
+  get: () => PERIOD_LABELS[period.value],
+  set: (label: string) => { period.value = LABEL_TO_PERIOD[label] ?? '1-month' },
+})
+
+const DATE_BOUND_MIN = '2026-03-25'
+const DATE_BOUND_MAX = new Date().toISOString().slice(0, 10)
 
 // ── Labels & colours ──────────────────────────────────────────────────────
 // X-axis: number of activities submitted (0 … 10+)
@@ -79,22 +100,11 @@ const periodLabel = computed(() => ({
           <span class="asc-subtitle">No. of librarians by activities submitted · {{ periodLabel }}</span>
         </div>
         <div class="asc-dropdown-col">
-          <div class="asc-period-wrap">
-            <select v-model="period" class="asc-period-select">
-              <option value="this-week">This week</option>
-              <option value="last-week">Last week</option>
-              <option value="1-month">This month</option>
-              <option value="3-months">Last 3 months</option>
-              <option value="custom">Custom</option>
-            </select>
-            <svg class="asc-period-caret" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M7 10l5 5 5-5z"/>
-            </svg>
-          </div>
+          <TimeRangeDropdown v-model="selectedPeriodLabel" :options="PERIOD_OPTIONS" :show-custom="false" />
           <div v-if="period === 'custom'" class="asc-date-row">
-            <input type="date" v-model="dateFrom" class="asc-date-input" :max="dateTo || undefined" />
+            <input type="date" v-model="dateFrom" class="asc-date-input" :min="DATE_BOUND_MIN" :max="dateTo || DATE_BOUND_MAX" />
             <span class="asc-date-dash">—</span>
-            <input type="date" v-model="dateTo"   class="asc-date-input" :min="dateFrom || undefined" />
+            <input type="date" v-model="dateTo"   class="asc-date-input" :min="dateFrom || DATE_BOUND_MIN" :max="DATE_BOUND_MAX" />
           </div>
         </div>
       </div>
@@ -129,15 +139,15 @@ const periodLabel = computed(() => ({
         <div class="asc-legend">
           <div class="asc-legend-item">
             <span class="asc-legend-swatch" style="background:rgba(183,19,26,0.72)"></span>
-            <span class="asc-legend-label">0–1 · Need Attention</span>
+            <span class="asc-legend-label">0–1 activities · Need Attention</span>
           </div>
           <div class="asc-legend-item">
             <span class="asc-legend-swatch" style="background:rgba(245,158,11,0.78)"></span>
-            <span class="asc-legend-label">2–5 · Completing Tasks</span>
+            <span class="asc-legend-label">2–5 activities · Completing Tasks</span>
           </div>
           <div class="asc-legend-item">
             <span class="asc-legend-swatch" style="background:rgba(22,163,74,0.72)"></span>
-            <span class="asc-legend-label">6+ · Well Performing</span>
+            <span class="asc-legend-label">6+ activities · Well Performing</span>
           </div>
         </div>
       </div>
@@ -197,7 +207,7 @@ const periodLabel = computed(() => ({
   align-items: flex-start;
   gap: 8px;
 }
-.asc-title    { color: #212121; font-size: 14px; font-weight: 700; }
+.asc-title    { color: #212121; font-size: 17px; font-weight: 700; }
 .asc-subtitle { color: #757575; font-size: 14px; }
 
 /* Period dropdown */

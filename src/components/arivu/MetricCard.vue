@@ -41,16 +41,16 @@ withDefaults(defineProps<{
       >
         Coming Soon
       </span>
-      <MoreDetailsLink v-else-if="detailsRoute" :to="detailsRoute" />
+      <MoreDetailsLink v-else-if="!comingSoon" :to="detailsRoute" />
     </div>
 
     <!-- Primary value + label -->
     <div class="flex items-center gap-2.5">
-      <span class="text-[38px] font-semibold text-[#212121] leading-none whitespace-nowrap">
+      <span class="text-[32px] font-semibold text-[#212121] leading-none whitespace-nowrap">
         {{ value ?? '—' }}
       </span>
       <span
-        class="text-[22px] font-medium text-[#757575] leading-snug flex-1 min-w-0"
+        class="text-[18px] font-medium text-[#757575] leading-snug flex-1 min-w-0"
         :class="labelClass"
       >
         {{ label }}

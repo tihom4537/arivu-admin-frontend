@@ -60,6 +60,10 @@ import {
 import type { DateRange } from 'reka-ui'
 import { CalendarDate } from '@internationalized/date'
 import { Line, Bar } from '@/lib/charts'
+
+const DATE_MIN = new CalendarDate(2026, 3, 25)
+const _today = new Date()
+const DATE_MAX = new CalendarDate(_today.getFullYear(), _today.getMonth() + 1, _today.getDate())
 import { useToast } from '@/components/ui/toast'
 
 const { toast } = useToast()
@@ -753,6 +757,8 @@ const chartOptions = {
             <SelectItem value="7days">{{ $t('metaInsights.last7Days') }}</SelectItem>
             <SelectItem value="30days">{{ $t('metaInsights.last30Days') }}</SelectItem>
             <SelectItem value="this_month">{{ $t('metaInsights.thisMonth') }}</SelectItem>
+            <SelectItem value="3months" disabled class="opacity-40 cursor-not-allowed">Last 3 Months</SelectItem>
+            <SelectItem value="1year" disabled class="opacity-40 cursor-not-allowed">Last Year</SelectItem>
             <SelectItem value="custom">{{ $t('metaInsights.customRange') }}</SelectItem>
           </SelectContent>
         </Select>
@@ -766,7 +772,7 @@ const chartOptions = {
           </PopoverTrigger>
           <PopoverContent class="w-auto p-4" align="end">
             <div class="space-y-4">
-              <RangeCalendar v-model="customDateRange" :number-of-months="2" />
+              <RangeCalendar v-model="customDateRange" :number-of-months="2" :min-value="DATE_MIN" :max-value="DATE_MAX" />
               <Button class="w-full" @click="applyCustomRange" :disabled="!customDateRange.start || !customDateRange.end">
                 {{ $t('metaInsights.applyRange') }}
               </Button>

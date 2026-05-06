@@ -603,6 +603,7 @@ function goToTaluk(name: string) {
   padding: 4px 8px; font-size: 14px; color: #757575; font-weight: 400;
   cursor: pointer; font-family: 'Noto Sans', sans-serif; transition: all 0.15s;
 }
+.dv-toggle__btn:not(.dv-toggle__btn--active):hover { background: #f0faf8; }
 .dv-toggle__btn--active {
   background: white;
   box-shadow: 0 1px 2px 0 rgba(0,0,0,0.08);
@@ -653,7 +654,7 @@ function goToTaluk(name: string) {
   padding: 12px 16px; gap: 16px;
 }
 .dv-chart-card__titles { display: flex; flex-direction: column; gap: 3px; }
-.dv-chart-card__title  { color: #212121; font-size: 14px; font-weight: 700; white-space: nowrap; }
+.dv-chart-card__title  { color: #212121; font-size: 17px; font-weight: 700; white-space: nowrap; }
 .dv-chart-card__trend  { display: flex; align-items: center; gap: 4px; font-size: 14px; }
 .dv-chart-card__trend-label { color: #757575; }
 .dv-chart-card__trend-up    { color: #16a34a; font-weight: 700; }

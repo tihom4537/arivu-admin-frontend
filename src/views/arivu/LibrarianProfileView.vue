@@ -6,6 +6,7 @@ import type { ChartDataset, ChartOptions } from 'chart.js'
 import LineChart from '@/components/charts/LineChart.vue'
 import BarChart from '@/components/charts/BarChart.vue'
 import SubmittedActivitiesOverTime from '@/components/arivu/SubmittedActivitiesOverTime.vue'
+import TimeRangeDropdown from '@/components/arivu/TimeRangeDropdown.vue'
 import { useArivuUiStore } from '@/stores/arivu-ui'
 
 const route = useRoute()
@@ -17,9 +18,31 @@ const arivuUi = useArivuUiStore()
 const { isSidebarCollapsed } = storeToRefs(arivuUi)
 
 type Period = 'this-week' | 'last-week' | '1-month' | '3-months' | '1-year' | 'custom'
+
+const PERIOD_LABELS: Record<Period, string> = {
+  'this-week': 'This week',
+  'last-week': 'Last week',
+  '1-month':   '1 month',
+  '3-months':  '3 months',
+  '1-year':    '1 year',
+  'custom':    'Custom',
+}
+const LABEL_TO_PERIOD = Object.fromEntries(
+  Object.entries(PERIOD_LABELS).map(([k, v]) => [v, k as Period])
+) as Record<string, Period>
+const PERIOD_OPTIONS = Object.values(PERIOD_LABELS)
+
 const selectedPeriod = ref<Period>('1-month')
 const dateFrom = ref('')
 const dateTo   = ref('')
+
+const selectedPeriodLabel = computed({
+  get: () => PERIOD_LABELS[selectedPeriod.value],
+  set: (label: string) => { selectedPeriod.value = LABEL_TO_PERIOD[label] ?? '1-month' },
+})
+
+const DATE_BOUND_MIN = '2026-03-25'
+const DATE_BOUND_MAX = new Date().toISOString().slice(0, 10)
 
 const C_G = '#16A34A'
 const C_Y = '#F59E0B'
@@ -71,6 +94,8 @@ const lineDatasets = computed<ChartDataset<'line', number[]>[]>(() => [{
 }])
 
 const starsThisMonth = ref(3)
+const selectedStarsMonth = ref('Apr 2026')
+const starsMonthOptions = ['May 2026', 'Apr 2026', 'Mar 2026']
 
 const navItems = [
   { icon: '📅', label: 'Monthly Circulars',   hasDot: true  },
@@ -381,23 +406,11 @@ const featAvgDurPlugin = {
                 <div class="lp-chart-block__header">
                   <span class="lp-chart-block__title">Avg Messages/Week</span>
                   <div class="lp-period-controls">
-                    <div class="lp-period-select-wrap">
-                      <select v-model="selectedPeriod" class="lp-period-select">
-                        <option value="this-week">This week</option>
-                        <option value="last-week">Last week</option>
-                        <option value="1-month">1 month</option>
-                        <option value="3-months">3 months</option>
-                        <option value="1-year">1 year</option>
-                        <option value="custom">Custom</option>
-                      </select>
-                      <svg class="lp-period-caret" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M7 10l5 5 5-5z"/>
-                      </svg>
-                    </div>
+                    <TimeRangeDropdown v-model="selectedPeriodLabel" :options="PERIOD_OPTIONS" :show-custom="false" />
                     <template v-if="selectedPeriod === 'custom'">
-                      <input type="date" v-model="dateFrom" class="lp-date-input" :max="dateTo || undefined" />
+                      <input type="date" v-model="dateFrom" class="lp-date-input" :min="DATE_BOUND_MIN" :max="dateTo || DATE_BOUND_MAX" />
                       <span class="lp-date-dash">—</span>
-                      <input type="date" v-model="dateTo" class="lp-date-input" :min="dateFrom || undefined" />
+                      <input type="date" v-model="dateTo" class="lp-date-input" :min="dateFrom || DATE_BOUND_MIN" :max="DATE_BOUND_MAX" />
                     </template>
                   </div>
                 </div>
@@ -452,8 +465,16 @@ const featAvgDurPlugin = {
                 </div>
                 <div class="lp-act-detail__stars">
                   <div class="lp-stars-card">
-                    <div class="lp-stars-card__heading">Stars Earned</div>
-                    <div class="lp-stars-card__sub">{{ starsThisMonth }}/4 stars this month</div>
+                    <div class="lp-stars-card__heading-row">
+                      <div class="lp-stars-card__heading">Stars Earned</div>
+                      <div class="lp-period-select-wrap lp-stars-card__month-select">
+                        <select v-model="selectedStarsMonth" class="lp-period-select">
+                          <option v-for="m in starsMonthOptions" :key="m" :value="m">{{ m }}</option>
+                        </select>
+                        <svg class="lp-period-caret" fill="currentColor" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg>
+                      </div>
+                    </div>
+                    <div class="lp-stars-card__sub">{{ selectedStarsMonth }} - {{ starsThisMonth }}/4 stars</div>
                     <img :src="`/star${starsThisMonth}.png`" :alt="`${starsThisMonth} stars`" class="lp-stars-card__img" />
                   </div>
                 </div>
@@ -497,16 +518,16 @@ const featAvgDurPlugin = {
                         <option value="this-week">This week</option>
                         <option value="last-week">Last week</option>
                         <option value="1-month">1 month</option>
-                        <option value="3-months">3 months</option>
-                        <option value="1-year">1 year</option>
+                        <option value="3-months" disabled>3 months</option>
+                        <option value="1-year" disabled>1 year</option>
                         <option value="custom">Custom</option>
                       </select>
                       <svg class="lp-period-caret" fill="currentColor" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg>
                     </div>
                     <template v-if="sessionsPeriod === 'custom'">
-                      <input type="date" v-model="sessionsDateFrom" class="lp-date-input" :max="sessionsDateTo || undefined" />
+                      <input type="date" v-model="sessionsDateFrom" class="lp-date-input" :min="DATE_BOUND_MIN" :max="sessionsDateTo || DATE_BOUND_MAX" />
                       <span class="lp-date-dash">—</span>
-                      <input type="date" v-model="sessionsDateTo" class="lp-date-input" :min="sessionsDateFrom || undefined" />
+                      <input type="date" v-model="sessionsDateTo" class="lp-date-input" :min="sessionsDateFrom || DATE_BOUND_MIN" :max="DATE_BOUND_MAX" />
                     </template>
                   </div>
                 </div>
@@ -555,16 +576,16 @@ const featAvgDurPlugin = {
                         <option value="this-week">This week</option>
                         <option value="last-week">Last week</option>
                         <option value="1-month">1 month</option>
-                        <option value="3-months">3 months</option>
-                        <option value="1-year">1 year</option>
+                        <option value="3-months" disabled>3 months</option>
+                        <option value="1-year" disabled>1 year</option>
                         <option value="custom">Custom</option>
                       </select>
                       <svg class="lp-period-caret" fill="currentColor" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg>
                     </div>
                     <template v-if="featuresPeriod === 'custom'">
-                      <input type="date" v-model="featuresDateFrom" class="lp-date-input" :max="featuresDateTo || undefined" />
+                      <input type="date" v-model="featuresDateFrom" class="lp-date-input" :min="DATE_BOUND_MIN" :max="featuresDateTo || DATE_BOUND_MAX" />
                       <span class="lp-date-dash">—</span>
-                      <input type="date" v-model="featuresDateTo" class="lp-date-input" :min="featuresDateFrom || undefined" />
+                      <input type="date" v-model="featuresDateTo" class="lp-date-input" :min="featuresDateFrom || DATE_BOUND_MIN" :max="DATE_BOUND_MAX" />
                     </template>
                   </div>
                 </div>
@@ -889,7 +910,7 @@ const featAvgDurPlugin = {
   display: flex; align-items: center; justify-content: space-between;
   padding: 12px 16px; border-bottom: 1px solid #e5e7eb;
 }
-.lp-chart-block__title { color: #212121; font-size: 14px; font-weight: 600; }
+.lp-chart-block__title { color: #212121; font-size: 17px; font-weight: 600; }
 .lp-chart-block__body { padding: 16px; display: flex; flex-direction: column; gap: 0; }
 .lp-chart-row { display: flex; align-items: stretch; gap: 4px; }
 .lp-y-axis { display: flex; flex-direction: column; align-items: center; width: 24px; flex-shrink: 0; }
@@ -968,10 +989,20 @@ const featAvgDurPlugin = {
   flex: 1;
   box-sizing: border-box;
 }
+.lp-stars-card__heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
 .lp-stars-card__heading {
   color: #212121;
   font-size: 14px;
   font-weight: 700;
+}
+.lp-stars-card__month-select {
+  flex-shrink: 0;
 }
 .lp-stars-card__sub {
   color: #757575;

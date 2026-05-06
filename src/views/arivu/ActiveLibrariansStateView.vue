@@ -669,6 +669,7 @@ const listLabel = computed(() => activeMetricTab.value === 'power' ? 'TOP 20' : 
   font-family: 'Noto Sans', sans-serif;
   transition: all 0.15s;
 }
+.als-toggle__btn:not(.als-toggle__btn--active):hover { background: #f0faf8; }
 .als-toggle__btn--active {
   background: white;
   box-shadow: 0 1px 2px 0 rgba(0,0,0,0.08);
@@ -743,7 +744,7 @@ const listLabel = computed(() => activeMetricTab.value === 'power' ? 'TOP 20' : 
   gap: 16px;
 }
 .als-chart-card__titles { display: flex; flex-direction: column; gap: 3px; }
-.als-chart-card__title  { color: #212121; font-size: 14px; font-weight: 700; white-space: nowrap; }
+.als-chart-card__title  { color: #212121; font-size: 17px; font-weight: 700; white-space: nowrap; }
 .als-chart-card__trend  { display: flex; align-items: center; gap: 4px; font-size: 14px; }
 .als-chart-card__trend-label { color: #757575; }
 .als-chart-card__trend-up    { color: #16a34a; font-weight: 700; }
@@ -850,7 +851,7 @@ const listLabel = computed(() => activeMetricTab.value === 'power' ? 'TOP 20' : 
   flex-shrink: 0;
 }
 .als-map-card__titles { display: flex; flex-direction: column; gap: 3px; }
-.als-map-card__title  { color: #212121; font-size: 14px; font-weight: 700; white-space: nowrap; }
+.als-map-card__title  { color: #212121; font-size: 17px; font-weight: 700; white-space: nowrap; }
 .als-map-card__sub    { color: #757575; font-size: 14px; }
 .als-map-card__legend { display: flex; align-items: center; gap: 20px; flex-shrink: 0; }
 

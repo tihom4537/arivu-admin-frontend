@@ -292,6 +292,12 @@ const router = createRouter({
       meta: { requiresAuth: true, permission: 'arivu.admin' }
     },
     {
+      path: '/arivu/messages',
+      name: 'arivu-messages',
+      component: () => import('@/views/arivu/MessagesView.vue'),
+      meta: { requiresAuth: true, permission: 'arivu.admin' }
+    },
+    {
       path: '/arivu/librarian/:name',
       name: 'arivu-librarian',
       component: () => import('@/views/arivu/LibrarianProfileView.vue'),

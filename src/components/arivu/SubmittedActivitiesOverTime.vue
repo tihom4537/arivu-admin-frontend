@@ -2,14 +2,36 @@
 import { ref, computed } from 'vue'
 import type { ChartDataset } from 'chart.js'
 import LineChart from '@/components/charts/LineChart.vue'
+import TimeRangeDropdown from '@/components/arivu/TimeRangeDropdown.vue'
+import TrendIndicator from '@/components/arivu/TrendIndicator.vue'
 
 const props = defineProps<{ trendPct: number; trendUp?: boolean }>()
 
 type Period = '1-month' | '2-months' | '3-months' | '1-year' | 'custom'
 
+const PERIOD_LABELS: Record<Period, string> = {
+  '1-month':  '1 month',
+  '2-months': '2 months',
+  '3-months': '3 months',
+  '1-year':   '1 year',
+  'custom':   'Custom',
+}
+const LABEL_TO_PERIOD = Object.fromEntries(
+  Object.entries(PERIOD_LABELS).map(([k, v]) => [v, k as Period])
+) as Record<string, Period>
+const PERIOD_OPTIONS = Object.values(PERIOD_LABELS)
+
 const period   = ref<Period>('1-month')
 const dateFrom = ref('')
 const dateTo   = ref('')
+
+const selectedPeriodLabel = computed({
+  get: () => PERIOD_LABELS[period.value],
+  set: (label: string) => { period.value = LABEL_TO_PERIOD[label] ?? '1-month' },
+})
+
+const DATE_BOUND_MIN = '2026-03-25'
+const DATE_BOUND_MAX = new Date().toISOString().slice(0, 10)
 
 const isLongRange = computed(() => {
   if (period.value === '1-year') return true
@@ -54,8 +76,6 @@ const lineDatasets = computed<ChartDataset<'line', number[]>[]>(() => [{
   tension: 0.3,
 }])
 
-const trendSign = computed(() => (props.trendUp ?? props.trendPct >= 0) ? '↑' : '↓')
-const trendText = computed(() => `${trendSign.value} ${props.trendPct >= 0 ? '+' : ''}${props.trendPct}%`)
 </script>
 
 <template>
@@ -67,30 +87,21 @@ const trendText = computed(() => `${trendSign.value} ${props.trendPct >= 0 ? '+'
         <div class="saot-header__meta">
           <span class="saot-title">Submitted Activities over Time</span>
           <div class="saot-trend">
-            <span class="saot-trend__label">Trend vs last 30 days&nbsp;</span>
-            <span :class="(trendUp ?? trendPct >= 0) ? 'saot-trend__up' : 'saot-trend__down'">{{ trendText }}</span>
+            <TrendIndicator
+              :percentage="trendPct"
+              :direction="(trendUp ?? trendPct >= 0) ? 'up' : 'down'"
+              label="since the last 30 days"
+            />
           </div>
         </div>
 
         <div class="saot-header__controls">
-          <!-- Period dropdown -->
           <div class="saot-dropdown-col">
-            <div class="saot-period-wrap">
-              <select v-model="period" class="saot-period-select">
-                <option value="1-month">1 month</option>
-                <option value="2-months">2 months</option>
-                <option value="3-months">3 months</option>
-                <option value="1-year">1 year</option>
-                <option value="custom">Custom</option>
-              </select>
-              <svg class="saot-period-caret" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M7 10l5 5 5-5z"/>
-              </svg>
-            </div>
+            <TimeRangeDropdown v-model="selectedPeriodLabel" :options="PERIOD_OPTIONS" :show-custom="false" />
             <div v-if="period === 'custom'" class="saot-date-row">
-              <input type="date" v-model="dateFrom" class="saot-date-input" :max="dateTo || undefined" />
+              <input type="date" v-model="dateFrom" class="saot-date-input" :min="DATE_BOUND_MIN" :max="dateTo || DATE_BOUND_MAX" />
               <span class="saot-date-dash">—</span>
-              <input type="date" v-model="dateTo"   class="saot-date-input" :min="dateFrom || undefined" />
+              <input type="date" v-model="dateTo"   class="saot-date-input" :min="dateFrom || DATE_BOUND_MIN" :max="DATE_BOUND_MAX" />
             </div>
           </div>
         </div>
@@ -147,12 +158,9 @@ const trendText = computed(() => `${trendSign.value} ${props.trendPct >= 0 ? '+'
 
 .saot-header__meta { display: flex; flex-direction: column; gap: 3px; flex-shrink: 0; }
 
-.saot-title { color: #212121; font-size: 14px; font-weight: 700; }
+.saot-title { color: #212121; font-size: 17px; font-weight: 700; }
 
 .saot-trend { display: flex; align-items: center; font-size: 14px; flex-wrap: wrap; }
-.saot-trend__label { color: #757575; }
-.saot-trend__up    { color: #16a34a; font-weight: 700; }
-.saot-trend__down  { color: #b7131a; font-weight: 700; }
 
 .saot-header__controls {
   display: flex;

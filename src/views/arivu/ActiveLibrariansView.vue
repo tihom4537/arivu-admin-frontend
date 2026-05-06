@@ -1,25 +1,84 @@
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import { Doughnut } from '@/lib/charts'
 import TrendIndicator from '@/components/arivu/TrendIndicator.vue'
-import ActivityOverTime from '@/components/arivu/ActivityOverTime.vue'
 import LibrarianClassification from '@/components/arivu/LibrarianClassification.vue'
 import MoreDetailsLink from '@/components/arivu/MoreDetailsLink.vue'
+import TimeRangeDropdown from '@/components/arivu/TimeRangeDropdown.vue'
 import { useArivuUiStore } from '@/stores/arivu-ui'
 
 const arivuUi = useArivuUiStore()
 const { isSidebarCollapsed } = storeToRefs(arivuUi)
 
-const selectedMonth = ref('Apr 2026')
-const monthOptions = ['Apr 2026', 'Mar 2026', 'Feb 2026', 'Jan 2026', 'Dec 2025', 'Nov 2025']
-const showMonthDropdown = ref(false)
+// ── Week filter (shared across all three sections) ─────────────────────────
+const CAL_SHORT_MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
 
-function onDocClick(e: MouseEvent) {
-  if (!(e.target as HTMLElement).closest('.al-month-chip')) showMonthDropdown.value = false
+function formatWeekLabel(monday: Date): string {
+  const sunday = new Date(monday)
+  sunday.setDate(sunday.getDate() + 6)
+  if (monday.getMonth() === sunday.getMonth()) {
+    return `${CAL_SHORT_MONTHS[monday.getMonth()]} ${monday.getDate()}–${sunday.getDate()}`
+  }
+  return `${CAL_SHORT_MONTHS[monday.getMonth()]} ${monday.getDate()}–${CAL_SHORT_MONTHS[sunday.getMonth()]} ${sunday.getDate()}`
 }
-onMounted(() => document.addEventListener('click', onDocClick))
-onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
+
+function getLastMonday(): Date {
+  const today = new Date()
+  const dow = today.getDay()
+  const lastSunday = new Date(today)
+  lastSunday.setDate(today.getDate() - (dow === 0 ? 7 : dow))
+  const lastMonday = new Date(lastSunday)
+  lastMonday.setDate(lastSunday.getDate() - 6)
+  return lastMonday
+}
+
+const WEEK_MONDAYS = computed(() => {
+  const lastMonday = getLastMonday()
+  const mondays: Date[] = []
+  for (let i = 3; i >= 0; i--) {
+    const m = new Date(lastMonday)
+    m.setDate(lastMonday.getDate() - i * 7)
+    mondays.push(m)
+  }
+  return mondays
+})
+
+const WEEK_OPTIONS = computed(() =>
+  WEEK_MONDAYS.value.map(formatWeekLabel)
+)
+
+function parseMondayFromLabel(label: string): Date {
+  const m = label.match(/^(\w{3})\s+(\d+)/)
+  if (!m) return getLastMonday()
+  const monthIdx = CAL_SHORT_MONTHS.indexOf(m[1])
+  const day = parseInt(m[2])
+  const now = new Date()
+  let year = now.getFullYear()
+  const candidate = new Date(year, monthIdx, day)
+  const sixMonthsAhead = new Date(now)
+  sixMonthsAhead.setMonth(now.getMonth() + 6)
+  if (candidate > sixMonthsAhead) year--
+  return new Date(year, monthIdx, day)
+}
+
+const selectedMonday = ref<Date>(WEEK_MONDAYS.value[WEEK_MONDAYS.value.length - 1])
+
+const selectedWeek = computed({
+  get: () => formatWeekLabel(selectedMonday.value),
+  set: (label: string) => {
+    const idx = WEEK_OPTIONS.value.indexOf(label)
+    selectedMonday.value = idx !== -1
+      ? WEEK_MONDAYS.value[idx]
+      : parseMondayFromLabel(label)
+  },
+})
+
+const prevWeekLabel = computed(() => {
+  const prev = new Date(selectedMonday.value)
+  prev.setDate(selectedMonday.value.getDate() - 7)
+  return formatWeekLabel(prev)
+})
 
 const donutData = {
   labels: ['Power Users', 'Active', 'Silent'],
@@ -283,19 +342,27 @@ function classificationColor(c: Classification): string {
               </RouterLink>
 
               <span class="al-title-row__heading">Active Librarians</span>
-            </div>
-            <div class="al-spacer"></div>
-            <div class="al-month-chip" @click.stop="showMonthDropdown = !showMonthDropdown">
-              <span class="al-month-chip__label">{{ selectedMonth }}</span>
-              <span class="material-icons al-month-chip__icon">expand_more</span>
-              <div v-if="showMonthDropdown" class="al-month-dropdown" @click.stop>
-                <div
-                  v-for="opt in monthOptions"
-                  :key="opt"
-                  class="al-month-dropdown__item"
-                  :class="{ 'al-month-dropdown__item--active': opt === selectedMonth }"
-                  @click.stop="selectedMonth = opt; showMonthDropdown = false"
-                >{{ opt }}</div>
+
+              <div class="al-legend-time-row">
+                <div class="al-class-legend">
+                  <div class="al-class-legend__item">
+                    <span class="al-class-legend__dot" style="background:#b7131a;"></span>
+                    <span class="al-class-legend__label" style="color:#b7131a;">Silent</span>
+                    <span class="al-class-legend__desc">(≤2 msgs/wk)</span>
+                  </div>
+                  <div class="al-class-legend__item">
+                    <span class="al-class-legend__dot" style="background:#f59e0b;"></span>
+                    <span class="al-class-legend__label" style="color:#b77224;">Active</span>
+                    <span class="al-class-legend__desc">(3–9 msgs/wk)</span>
+                  </div>
+                  <div class="al-class-legend__item">
+                    <span class="al-class-legend__dot" style="background:#075e54;"></span>
+                    <span class="al-class-legend__label" style="color:#075e54;">Power</span>
+                    <span class="al-class-legend__desc">(10+ msgs/wk)</span>
+                  </div>
+                </div>
+                <div class="al-spacer"></div>
+                <TimeRangeDropdown v-model="selectedWeek" :options="WEEK_OPTIONS" />
               </div>
             </div>
           </div>
@@ -306,14 +373,14 @@ function classificationColor(c: Classification): string {
             <!-- Left: messaging metrics -->
             <div class="al-stats-left">
               <div class="al-metric">
-                <span class="al-metric__label">Messages / week per librarian (average)</span>
+                <span class="al-metric__label">Avg messages / week per librarian</span>
                 <span class="al-metric__value">18</span>
               </div>
               <div class="al-metric-divider"></div>
               <div class="al-metric">
-                <span class="al-metric__label">Avg messages per librarian (this week)</span>
+                <span class="al-metric__label">Avg messages per librarian ({{ selectedWeek }})</span>
                 <span class="al-metric__value">22</span>
-                <TrendIndicator :percentage="14" direction="up" label="vs last week" />
+                <TrendIndicator :percentage="14" direction="up" :label="`vs ${prevWeekLabel}`" />
               </div>
             </div>
 
@@ -358,11 +425,12 @@ function classificationColor(c: Classification): string {
           </div>
         </div>
 
-        <!-- Activity Over Time -->
-        <ActivityOverTime context="All Librarians" :trendPct="5" :trendUp="true" />
-
         <!-- Librarian Classification -->
-        <LibrarianClassification context="All Librarians" />
+        <LibrarianClassification
+          context="All Librarians"
+          v-model:selected-week="selectedWeek"
+          :week-options="WEEK_OPTIONS"
+        />
 
         <!-- Librarians table -->
         <div class="al-table-card">
@@ -372,6 +440,7 @@ function classificationColor(c: Classification): string {
               <span class="al-table-card__sub">Pilot cohort — 90 enrolled librarians</span>
             </div>
             <div class="al-spacer"></div>
+            <TimeRangeDropdown v-model="selectedWeek" :options="WEEK_OPTIONS" />
           </div>
 
           <table class="al-table">
@@ -379,11 +448,10 @@ function classificationColor(c: Classification): string {
               <tr class="al-table__head-row">
                 <th class="al-table__th al-table__th--name">Name</th>
                 <th class="al-table__th">Gram Panchayat</th>
+                <th class="al-table__th al-table__th--num">No. of messages<br><span class="al-table__th-sub">({{ selectedWeek }})</span></th>
                 <th class="al-table__th">Classification</th>
                 <th class="al-table__th">Last active</th>
-                <th class="al-table__th al-table__th--num">Msgs / week</th>
-                <th class="al-table__th al-table__th--num">Avg msgs/wk</th>
-                <th class="al-table__th al-table__th--num">Trend</th>
+                <th class="al-table__th al-table__th--num">Trend<br><span class="al-table__th-sub">compared to {{ prevWeekLabel }}</span></th>
                 <th class="al-table__th">More Details</th>
               </tr>
             </thead>
@@ -400,6 +468,7 @@ function classificationColor(c: Classification): string {
                   <span class="al-lib-name">{{ lib.name }}</span>
                 </td>
                 <td class="al-table__td al-table__td--gp">{{ lib.gramPanchayat }}</td>
+                <td class="al-table__td al-table__td--num">{{ lib.msgsWeek }}</td>
                 <td class="al-table__td">
                   <span
                     class="al-badge"
@@ -410,8 +479,6 @@ function classificationColor(c: Classification): string {
                   >{{ lib.classification }}</span>
                 </td>
                 <td class="al-table__td al-table__td--muted">{{ lib.lastActive }}</td>
-                <td class="al-table__td al-table__td--num">{{ lib.msgsWeek }}</td>
-                <td class="al-table__td al-table__td--num">{{ lib.avgMsgs }}</td>
                 <td class="al-table__td al-table__td--num">
                   <span :class="lib.trend >= 0 ? 'al-trend al-trend--up' : 'al-trend al-trend--down'">
                     {{ lib.trend >= 0 ? '↑' : '↓' }} {{ lib.trend > 0 ? '+' : '' }}{{ lib.trend }}%
@@ -536,10 +603,20 @@ function classificationColor(c: Classification): string {
 .al-title-row {
   background: white; border-bottom: 1px solid #e5e7eb;
   border-radius: 8px 8px 0 0;
-  display: flex; align-items: flex-end; gap: 10px; padding: 16px 20px 12px;
+  display: flex; align-items: flex-start; gap: 10px; padding: 16px 20px 12px;
 }
-.al-title-row__left    { display: flex; flex-direction: column; gap: 8px; }
+.al-title-row__left    { display: flex; flex-direction: column; gap: 8px; flex: 1; }
 .al-title-row__heading { color: #212121; font-size: 22px; font-weight: 700; }
+
+.al-legend-time-row {
+  display: flex; align-items: center; gap: 12px;
+}
+.al-time-range {
+  display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+}
+.al-time-range__label {
+  font-size: 14px; font-weight: 600; color: #212121; white-space: nowrap;
+}
 
 .al-breadcrumb         { display: flex; align-items: center; gap: 6px; }
 .al-breadcrumb__link   { color: #075e54; font-size: 14px; font-weight: 500; text-decoration: none; }
@@ -561,24 +638,16 @@ function classificationColor(c: Classification): string {
 .al-health-badge__dot   { width: 8px; height: 8px; background: #16a34a; border-radius: 50%; flex-shrink: 0; }
 .al-health-badge__label { color: #16a34a; font-size: 14px; font-weight: 600; white-space: nowrap; }
 
-.al-month-chip {
-  position: relative;
-  display: flex; align-items: center; gap: 4px;
-  border: 1px solid #c6c6c6; border-radius: 8px; padding: 6px 8px 6px 12px; cursor: pointer; flex-shrink: 0;
+/* ── Classification legend ──────────────────────────────────────────── */
+.al-class-legend {
+  display: flex; align-items: center; gap: 24px; flex-wrap: wrap; margin-top: 4px;
 }
-.al-month-chip:hover { background: #f9fafb; }
-.al-month-chip__label { color: #212121; font-size: 14px; }
-.al-month-chip__icon  { font-size: 18px; line-height: 1; color: #212121; }
-.al-month-dropdown {
-  position: absolute; top: calc(100% + 4px); right: 0; z-index: 50;
-  background: white; border: 1px solid #e5e7eb; border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.1); min-width: 130px; overflow: hidden;
+.al-class-legend__item {
+  display: flex; align-items: center; gap: 7px; font-size: 14px;
 }
-.al-month-dropdown__item {
-  padding: 8px 14px; font-size: 14px; color: #212121; cursor: pointer;
-}
-.al-month-dropdown__item:hover { background: #f9fafb; }
-.al-month-dropdown__item--active { color: #075e54; font-weight: 600; background: #f0faf8; }
+.al-class-legend__dot   { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
+.al-class-legend__label { font-weight: 600; }
+.al-class-legend__desc  { color: #757575; }
 
 /* Two-column stats panel */
 .al-stats-panel {
@@ -649,6 +718,7 @@ function classificationColor(c: Classification): string {
 }
 .al-table__th--name { width: 200px; }
 .al-table__th--num  { text-align: center; }
+.al-table__th-sub   { font-size: 12px; font-weight: 400; color: #9ca3af; }
 
 .al-table__row {
   border-bottom: 1px solid #e5e7eb; cursor: pointer; transition: background 0.1s;

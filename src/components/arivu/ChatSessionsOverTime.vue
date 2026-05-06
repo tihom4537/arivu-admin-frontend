@@ -2,14 +2,40 @@
 import { ref, computed } from 'vue'
 import type { ChartDataset, ChartOptions } from 'chart.js'
 import LineChart from '@/components/charts/LineChart.vue'
+import TimeRangeDropdown from '@/components/arivu/TimeRangeDropdown.vue'
 
 type Toggle = 'total-duration' | 'session-count' | 'avg-duration'
 type Period  = 'this-week' | 'last-week' | '1-month' | '3-months' | '1-year' | 'custom'
 
+const props = defineProps<{ modelValue: string }>()
+const emit  = defineEmits<{ 'update:modelValue': [string] }>()
+
+const PERIOD_LABELS: Record<Period, string> = {
+  'this-week': 'This week',
+  'last-week': 'Last week',
+  '1-month':   '1 month',
+  '3-months':  '3 months',
+  '1-year':    '1 year',
+  'custom':    'Custom',
+}
+const LABEL_TO_PERIOD = Object.fromEntries(
+  Object.entries(PERIOD_LABELS).map(([k, v]) => [v, k as Period])
+) as Record<string, Period>
+const PERIOD_OPTIONS = Object.values(PERIOD_LABELS)
+
 const activeToggle = ref<Toggle>('total-duration')
-const period       = ref<Period>('this-week')
 const dateFrom     = ref('')
 const dateTo       = ref('')
+
+const period = computed<Period>(() => LABEL_TO_PERIOD[props.modelValue] ?? 'this-week')
+
+const selectedPeriodLabel = computed({
+  get: () => props.modelValue,
+  set: (label: string) => emit('update:modelValue', label),
+})
+
+const DATE_BOUND_MIN = '2026-03-25'
+const DATE_BOUND_MAX = new Date().toISOString().slice(0, 10)
 
 // ── Toggle options ─────────────────────────────────────────────────────────
 
@@ -117,8 +143,8 @@ const yAxisLabel = computed(() => {
   <div class="cot-card">
 
     <!-- ── Header ─────────────────────────────────────────────────────── -->
-    <div class="cot-header">
-      <div class="cot-header__meta">
+    <div class="cot-header-wrap">
+      <div class="cot-header">
         <span class="cot-title">Chat Sessions Over Time</span>
         <div class="cot-toggle">
           <button
@@ -129,26 +155,13 @@ const yAxisLabel = computed(() => {
             @click="activeToggle = opt.key"
           >{{ opt.label }}</button>
         </div>
-      </div>
-
-      <div class="cot-header__controls">
-        <div class="cot-period-wrap">
-          <select v-model="period" class="cot-period-select">
-            <option value="this-week">This week</option>
-            <option value="last-week">Last week</option>
-            <option value="1-month">1 month</option>
-            <option value="3-months">3 months</option>
-            <option value="1-year">1 year</option>
-            <option value="custom">Custom</option>
-          </select>
-          <svg class="cot-period-caret" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M7 10l5 5 5-5z"/>
-          </svg>
-        </div>
-        <div v-if="period === 'custom'" class="cot-date-row">
-          <input type="date" v-model="dateFrom" class="cot-date-input" :max="dateTo || undefined" />
-          <span class="cot-date-dash">—</span>
-          <input type="date" v-model="dateTo"   class="cot-date-input" :min="dateFrom || undefined" />
+        <div class="cot-controls">
+          <TimeRangeDropdown v-model="selectedPeriodLabel" :options="PERIOD_OPTIONS" :show-custom="false" />
+          <div v-if="period === 'custom'" class="cot-date-row">
+            <input type="date" v-model="dateFrom" class="cot-date-input" :min="DATE_BOUND_MIN" :max="dateTo || DATE_BOUND_MAX" />
+            <span class="cot-date-dash">—</span>
+            <input type="date" v-model="dateTo"   class="cot-date-input" :min="dateFrom || DATE_BOUND_MIN" :max="DATE_BOUND_MAX" />
+          </div>
         </div>
       </div>
     </div>
@@ -191,22 +204,19 @@ const yAxisLabel = computed(() => {
 }
 
 /* ── Header ──────────────────────────────────────────────────────────── */
-.cot-header {
+.cot-header-wrap {
   border-bottom: 1px solid #e5e7eb;
+}
+.cot-header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   flex-wrap: wrap;
   gap: 80px;
   padding: 12px 16px;
 }
-.cot-header__meta {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
 .cot-title {
   color: #212121;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -237,13 +247,10 @@ const yAxisLabel = computed(() => {
   background: #075e54;
   color: white;
 }
-.cot-toggle__btn:not(.cot-toggle__btn--active):hover {
-  background: #f9fafb;
-  color: #212121;
-}
+.cot-toggle__btn:not(.cot-toggle__btn--active):hover { background: #f0faf8; }
 
 /* ── Controls ────────────────────────────────────────────────────────── */
-.cot-header__controls {
+.cot-controls {
   display: flex;
   flex-direction: column;
   align-items: flex-start;

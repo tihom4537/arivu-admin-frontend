@@ -11,6 +11,11 @@ import { Textarea } from '@/components/ui/textarea'
 import { Progress } from '@/components/ui/progress'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { RangeCalendar } from '@/components/ui/range-calendar'
+import { CalendarDate } from '@internationalized/date'
+
+const DATE_MIN = new CalendarDate(2026, 3, 25)
+const _today = new Date()
+const DATE_MAX = new CalendarDate(_today.getFullYear(), _today.getMonth() + 1, _today.getDate())
 import {
   Dialog,
   DialogContent,
@@ -1254,6 +1259,8 @@ async function addRecipientsFromCSV() {
                       <SelectItem value="7days">{{ $t('campaigns.last7Days') }}</SelectItem>
                       <SelectItem value="30days">{{ $t('campaigns.last30Days') }}</SelectItem>
                       <SelectItem value="this_month">{{ $t('campaigns.thisMonth') }}</SelectItem>
+                      <SelectItem value="3months" disabled class="opacity-40 cursor-not-allowed">Last 3 Months</SelectItem>
+                      <SelectItem value="1year" disabled class="opacity-40 cursor-not-allowed">Last Year</SelectItem>
                       <SelectItem value="custom">{{ $t('campaigns.customRange') }}</SelectItem>
                     </SelectContent>
                   </Select>
@@ -1267,7 +1274,7 @@ async function addRecipientsFromCSV() {
                     </PopoverTrigger>
                     <PopoverContent class="w-auto p-4" align="end">
                       <div class="space-y-4">
-                        <RangeCalendar v-model="customDateRange" :number-of-months="2" />
+                        <RangeCalendar v-model="customDateRange" :number-of-months="2" :min-value="DATE_MIN" :max-value="DATE_MAX" />
                         <Button class="w-full" size="sm" @click="applyCustomRange" :disabled="!customDateRange.start || !customDateRange.end">
                           {{ $t('campaigns.applyRange') }}
                         </Button>

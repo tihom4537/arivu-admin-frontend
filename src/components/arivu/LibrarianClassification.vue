@@ -2,118 +2,94 @@
 import { ref, computed } from 'vue'
 import type { ChartDataset } from 'chart.js'
 import BarChart from '@/components/charts/BarChart.vue'
+import TimeRangeDropdown from '@/components/arivu/TimeRangeDropdown.vue'
 
 const props = defineProps<{
   context: string
+  selectedWeek?: string
+  weekOptions?: string[]
+}>()
+
+const emit = defineEmits<{
+  'update:selectedWeek': [value: string]
 }>()
 
 type ClassFilter = 'all' | 'silent' | 'active' | 'power'
-type Period = 'this-week' | 'last-week' | '1-month' | '3-months' | '1-year' | 'custom'
 
 const classFilter = ref<ClassFilter>('all')
-const period      = ref<Period>('this-week')
-const dateFrom    = ref('')
-const dateTo      = ref('')
 
-const isLongRange = computed(() => {
-  if (period.value === '3-months' || period.value === '1-year') return true
-  if (period.value === 'custom' && dateFrom.value && dateTo.value) {
-    const diff = (new Date(dateTo.value).getTime() - new Date(dateFrom.value).getTime()) / 86400000
-    return diff > 30
+// ── Local week state (used when parent does not provide v-model) ──────────
+const CAL_SHORT_MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+
+function buildLocalWeekOptions(): string[] {
+  const today = new Date()
+  const dow = today.getDay()
+  const lastSunday = new Date(today)
+  lastSunday.setDate(today.getDate() - (dow === 0 ? 7 : dow))
+  const lastMonday = new Date(lastSunday)
+  lastMonday.setDate(lastSunday.getDate() - 6)
+  const formatLabel = (monday: Date) => {
+    const sunday = new Date(monday)
+    sunday.setDate(sunday.getDate() + 6)
+    if (monday.getMonth() === sunday.getMonth())
+      return `${CAL_SHORT_MONTHS[monday.getMonth()]} ${monday.getDate()}–${sunday.getDate()}`
+    return `${CAL_SHORT_MONTHS[monday.getMonth()]} ${monday.getDate()}–${CAL_SHORT_MONTHS[sunday.getMonth()]} ${sunday.getDate()}`
   }
-  return false
-})
+  return Array.from({ length: 4 }, (_, i) => {
+    const m = new Date(lastMonday)
+    m.setDate(lastMonday.getDate() - (3 - i) * 7)
+    return formatLabel(m)
+  })
+}
+
+const localWeekOptions = buildLocalWeekOptions()
+const localSelectedWeek = ref(localWeekOptions[localWeekOptions.length - 1])
+
+const effectiveWeekOptions = computed(() => props.weekOptions ?? localWeekOptions)
+const effectiveSelectedWeek = computed(() => props.selectedWeek ?? localSelectedWeek.value)
+
+function onWeekChange(val: string) {
+  if (props.selectedWeek !== undefined) {
+    emit('update:selectedWeek', val)
+  } else {
+    localSelectedWeek.value = val
+  }
+}
 
 // ── Mock data (90 librarians: 12 Power + 53 Active + 25 Silent) ──────────
-// Weekly/daily values show how many librarians in each category were active that day/period.
-// Monthly/long-range snapshots show the classification distribution at that point in time.
-
 type DataBlock = { labels: string[]; silent: number[]; active: number[]; power: number[] }
 
-const SHORT: Record<string, DataBlock> = {
-  'this-week': {
+const WEEK_DATA: DataBlock[] = [
+  { // oldest week
     labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-    silent: [ 4,   3,   5,   3,   4,   2,   1],
-    active: [43,  45,  44,  46,  44,  27,  25],
-    power:  [11,  12,  12,  11,  10,   7,   6],
+    silent: [ 6,   5,   6,   4,   5,   3,   2],
+    active: [38,  40,  41,  42,  39,  24,  22],
+    power:  [ 9,  10,  10,   9,   8,   5,   4],
   },
-  'last-week': {
+  {
+    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+    silent: [ 6,   5,   5,   4,   5,   2,   2],
+    active: [39,  41,  42,  43,  40,  25,  23],
+    power:  [ 9,  10,  10,  10,   9,   6,   5],
+  },
+  {
     labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
     silent: [ 5,   4,   4,   3,   5,   2,   2],
     active: [40,  42,  43,  44,  41,  25,  23],
     power:  [10,  11,  11,  10,   9,   6,   5],
   },
-  '1-month': {
-    labels: ['Apr 1–7', 'Apr 8–14', 'Apr 15–21', 'Apr 22–28'],
-    silent: [27, 26, 26, 25],
-    active: [52, 52, 52, 53],
-    power:  [11, 12, 12, 12],
+  { // most recent (last completed) week
+    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+    silent: [ 4,   3,   5,   3,   4,   2,   1],
+    active: [43,  45,  44,  46,  44,  27,  25],
+    power:  [11,  12,  12,  11,  10,   7,   6],
   },
-  'custom': {
-    labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
-    silent: [27, 26, 26, 25],
-    active: [52, 52, 52, 53],
-    power:  [11, 12, 12, 12],
-  },
-}
+]
 
-const LONG: Record<string, DataBlock> = {
-  '3-months': {
-    labels: ['Jan W1','Jan W2','Jan W3','Jan W4','Feb W1','Feb W2','Feb W3','Feb W4','Mar W1','Mar W2','Mar W3','Mar W4'],
-    silent: [34, 33, 32, 31, 30, 29, 28, 27, 26, 25, 25, 25],
-    active: [48, 49, 49, 50, 51, 51, 52, 53, 53, 54, 53, 53],
-    power:  [ 8,  8,  9,  9,  9, 10, 10, 10, 11, 11, 12, 12],
-  },
-  '1-year': {
-    labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
-    silent: [42, 38, 34, 30, 27, 25, 23, 21, 19, 18, 17, 16],
-    active: [41, 44, 47, 50, 52, 52, 53, 54, 55, 55, 56, 57],
-    power:  [ 7,  8,  9, 10, 11, 13, 14, 15, 16, 17, 17, 17],
-  },
-}
-
-const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
-
-function buildMonthlyMock(from: Date, to: Date): DataBlock {
-  const labels: string[] = []
-  const cur = new Date(from.getFullYear(), from.getMonth(), 1)
-  while (cur <= to) {
-    labels.push(`${MONTH_NAMES[cur.getMonth()]} '${String(cur.getFullYear()).slice(2)}`)
-    cur.setMonth(cur.getMonth() + 1)
-  }
-  const n = labels.length
-  return {
-    labels,
-    silent: Array.from({ length: n }, (_, i) => Math.max(10, 42 - Math.floor(i * 26 / n))),
-    power:  Array.from({ length: n }, (_, i) =>  7 + Math.floor(i * 10 / n)),
-    get active() {
-      return Array.from({ length: n }, (_, i) => 90 - this.silent[i] - this.power[i])
-    },
-  }
-}
-
-const customLongData = computed((): DataBlock => {
-  if (!dateFrom.value || !dateTo.value) return {
-    labels: ['W1','W2','W3','W4','W5','W6'],
-    silent: [27, 26, 26, 25, 25, 25],
-    active: [52, 52, 53, 53, 53, 53],
-    power:  [11, 12, 11, 12, 12, 12],
-  }
-  const from     = new Date(dateFrom.value)
-  const to       = new Date(dateTo.value)
-  const diffDays = (to.getTime() - from.getTime()) / 86400000
-  if (diffDays <= 90) return {
-    labels: ['W1','W2','W3','W4','W5','W6'],
-    silent: [27, 26, 26, 25, 25, 25],
-    active: [52, 52, 53, 53, 53, 53],
-    power:  [11, 12, 11, 12, 12, 12],
-  }
-  return buildMonthlyMock(from, to)
+const activeData = computed(() => {
+  const idx = effectiveWeekOptions.value.indexOf(effectiveSelectedWeek.value)
+  return WEEK_DATA[Math.max(0, Math.min(idx, WEEK_DATA.length - 1))]
 })
-
-const shortData   = computed(() => SHORT[period.value] ?? SHORT['this-week'])
-const longData    = computed(() => period.value === 'custom' ? customLongData.value : (LONG[period.value] ?? customLongData.value))
-const activeData  = computed(() => isLongRange.value ? longData.value : shortData.value)
 
 // ── Chart datasets ────────────────────────────────────────────────────────
 
@@ -132,9 +108,7 @@ const barDatasets = computed<ChartDataset<'bar', number[]>[]>(() => {
 })
 
 const chartOptions = computed(() => ({
-  scales: {
-    y: { max: classFilter.value === 'all' ? 90 : undefined },
-  },
+  scales: { y: { max: classFilter.value === 'all' ? 90 : undefined } },
 }))
 
 // ── Derived UI state ──────────────────────────────────────────────────────
@@ -172,26 +146,11 @@ const filters: { key: ClassFilter; label: string; color: string; bg: string; act
           >{{ f.label }}</button>
         </div>
 
-        <div class="lc-dropdown-col">
-          <div class="lc-period-wrap">
-            <select v-model="period" class="lc-period-select">
-              <option value="this-week">This week</option>
-              <option value="last-week">Last week</option>
-              <option value="1-month">1 month</option>
-              <option value="3-months">3 months</option>
-              <option value="1-year">1 year</option>
-              <option value="custom">Custom</option>
-            </select>
-            <svg class="lc-period-wrap__caret" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M7 10l5 5 5-5z"/>
-            </svg>
-          </div>
-          <div v-if="period === 'custom'" class="lc-date-row">
-            <input type="date" v-model="dateFrom" class="lc-date-input" :max="dateTo || undefined" />
-            <span class="lc-date-dash">—</span>
-            <input type="date" v-model="dateTo" class="lc-date-input" :min="dateFrom || undefined" />
-          </div>
-        </div>
+        <TimeRangeDropdown
+          :model-value="effectiveSelectedWeek"
+          @update:model-value="onWeekChange"
+          :options="effectiveWeekOptions"
+        />
 
       </div>
     </div>
@@ -263,7 +222,7 @@ const filters: { key: ClassFilter; label: string; color: string; bg: string; act
 
 .lc-header__meta { display: flex; flex-direction: column; gap: 3px; }
 
-.lc-title    { color: #212121; font-size: 14px; font-weight: 700; white-space: nowrap; }
+.lc-title    { color: #212121; font-size: 17px; font-weight: 700; white-space: nowrap; }
 .lc-subtitle { color: #757575; font-size: 14px; }
 
 .lc-header__controls {
@@ -271,16 +230,16 @@ const filters: { key: ClassFilter; label: string; color: string; bg: string; act
   align-items: flex-start;
   gap: 60px;
 }
-.lc-dropdown-col {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-}
-.lc-date-row {
+.lc-time-range {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+.lc-time-range__label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #212121;
+  white-space: nowrap;
 }
 
 /* ── Filter buttons ──────────────────────────────────────────────────── */
@@ -297,54 +256,15 @@ const filters: { key: ClassFilter; label: string; color: string; bg: string; act
   transition: all 0.15s;
   white-space: nowrap;
 }
-.lc-filter-btn:hover { opacity: 0.85; }
-
-/* ── Period select ────────────────────────────────────────────────────── */
-.lc-period-wrap {
-  position: relative;
-  display: flex;
-  align-items: center;
-  border: 1px solid #c6c6c6;
-  border-radius: 8px;
-  padding: 0 8px 0 10px;
-  flex-shrink: 0;
+.lc-filter-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
 }
-.lc-period-select {
-  appearance: none;
-  border: none;
-  background: transparent;
-  outline: none;
-  font-size: 14px;
-  color: #212121;
-  font-family: inherit;
-  cursor: pointer;
-  padding: 5px 20px 5px 0;
-}
-.lc-period-wrap__caret {
-  position: absolute;
-  right: 4px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 16px;
-  height: 16px;
-  color: #212121;
-  pointer-events: none;
+.lc-filter-btn:active {
+  transform: translateY(0);
+  box-shadow: none;
 }
 
-/* ── Custom date inputs ───────────────────────────────────────────────── */
-.lc-date-input {
-  border: 1px solid #c6c6c6;
-  border-radius: 8px;
-  padding: 5px 10px;
-  font-size: 14px;
-  color: #212121;
-  font-family: inherit;
-  outline: none;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-.lc-date-input:focus { border-color: #075e54; }
-.lc-date-dash { color: #9ca3af; font-size: 14px; }
 
 /* ── Chart canvas ────────────────────────────────────────────────────── */
 .lc-canvas { padding: 12px 16px 0; display: flex; flex-direction: column; gap: 0; }

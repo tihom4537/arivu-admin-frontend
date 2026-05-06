@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import TrendIndicator from '@/components/arivu/TrendIndicator.vue'
 import ChatSessionsOverTime from '@/components/arivu/ChatSessionsOverTime.vue'
@@ -10,6 +10,8 @@ import { useArivuUiStore } from '@/stores/arivu-ui'
 
 const arivuUi = useArivuUiStore()
 const { isSidebarCollapsed } = storeToRefs(arivuUi)
+
+const sharedPeriodLabel = ref('This week')
 
 const navItems = [
   { icon: '📅', label: 'Monthly Circulars',   hasDot: true  },
@@ -23,21 +25,6 @@ const navItems = [
   { icon: '🤳', label: 'Librarian Activity',  hasDot: false, route: '/arivu/active-librarians' },
   { icon: '⏰', label: 'Sessions & Usage',    hasDot: false, route: '/arivu/sessions-usage' },
 ]
-
-const selectedPeriod = ref('Apr 2026')
-const periodOptions = ['Apr 2026', 'Mar 2026', 'Feb 2026', 'Jan 2026', 'Dec 2025', 'Nov 2025']
-const showPeriodDropdown = ref(false)
-
-function selectPeriod(option: string) {
-  selectedPeriod.value = option
-  showPeriodDropdown.value = false
-}
-
-function onDocClick(e: MouseEvent) {
-  if (!(e.target as HTMLElement).closest('.cs-week-chip')) showPeriodDropdown.value = false
-}
-onMounted(() => document.addEventListener('click', onDocClick))
-onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
 
 interface Supervisor {
   initials: string
@@ -253,23 +240,6 @@ const supervisors: Supervisor[] = [
               </div>
               <span class="cs-title-row__heading">Chat Sessions</span>
             </div>
-            <div class="cs-spacer"></div>
-
-            <!-- Week picker -->
-            <div class="cs-week-chip" @click="showPeriodDropdown = !showPeriodDropdown">
-              <span class="material-icons cs-week-chip__icon-left">calendar_today</span>
-              <span class="cs-week-chip__label">{{ selectedPeriod }}</span>
-              <span class="material-icons cs-week-chip__icon-right">expand_more</span>
-              <div v-if="showPeriodDropdown" class="cs-week-chip__dropdown" @click.stop>
-                <div
-                  v-for="opt in periodOptions"
-                  :key="opt"
-                  class="cs-week-chip__option"
-                  :class="{ 'cs-week-chip__option--active': opt === selectedPeriod }"
-                  @click="selectPeriod(opt)"
-                >{{ opt }}</div>
-              </div>
-            </div>
           </div>
 
           <!-- Stats bar -->
@@ -283,11 +253,18 @@ const supervisors: Supervisor[] = [
               <TrendIndicator :percentage="8" direction="up" label="vs last week" />
             </div>
 
-            <!-- Avg Duration per session -->
+            <!-- Avg Duration per session this week -->
             <div class="cs-stat cs-stat--border">
               <span class="cs-stat__value cs-stat__value--teal">32 min</span>
               <span class="cs-stat__label">Avg. Duration / Session</span>
               <span class="cs-stat__sub">all librarians this week</span>
+            </div>
+
+            <!-- Avg Duration per session overall -->
+            <div class="cs-stat cs-stat--border">
+              <span class="cs-stat__value cs-stat__value--teal">30 min</span>
+              <span class="cs-stat__label">Avg. Duration / Session</span>
+              <span class="cs-stat__sub">all librarians</span>
             </div>
 
             <!-- Sessions this week -->
@@ -328,9 +305,9 @@ const supervisors: Supervisor[] = [
         </div>
 
         <!-- Chat Sessions Over Time -->
-        <ChatSessionsOverTime />
+        <ChatSessionsOverTime v-model="sharedPeriodLabel" />
         <!-- Feature-wise Usage -->
-        <FeatureWiseUsage />
+        <FeatureWiseUsage v-model="sharedPeriodLabel" />
         <!-- Librarian Distribution -->
         <LibrarianDistribution />
 
@@ -351,7 +328,7 @@ const supervisors: Supervisor[] = [
                   <th class="cs-table__th cs-table__th--gp">Gram Panchayat</th>
                   <th class="cs-table__th cs-table__th--narrow">Total Duration<br>This Week</th>
                   <th class="cs-table__th cs-table__th--narrow">No. of Sessions<br>(This Week)</th>
-                  <th class="cs-table__th cs-table__th--narrow">No. of Sessions<br>/ Week</th>
+                  <th class="cs-table__th cs-table__th--narrow">Avg. No. of Sessions<br>/ Week</th>
                   <th class="cs-table__th cs-table__th--narrow">Avg. Session<br>Duration</th>
                   <th class="cs-table__th cs-table__th--narrow">No. of Features<br>Used (This Month)</th>
                   <th class="cs-table__th cs-table__th--action">More Details</th>

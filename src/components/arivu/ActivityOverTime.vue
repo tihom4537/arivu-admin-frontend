@@ -3,6 +3,7 @@ import { ref, computed } from 'vue'
 import type { ChartDataset } from 'chart.js'
 import LineChart from '@/components/charts/LineChart.vue'
 import TrendIndicator from '@/components/arivu/TrendIndicator.vue'
+import TimeRangeDropdown from '@/components/arivu/TimeRangeDropdown.vue'
 
 const props = defineProps<{
   context: string
@@ -12,9 +13,30 @@ const props = defineProps<{
 
 type Period = 'this-week' | 'last-week' | '1-month' | '3-months' | '1-year' | 'custom'
 
+const PERIOD_LABELS: Record<Period, string> = {
+  'this-week': 'This week',
+  'last-week': 'Last week',
+  '1-month':   '1 month',
+  '3-months':  '3 months',
+  '1-year':    '1 year',
+  'custom':    'Custom',
+}
+const LABEL_TO_PERIOD = Object.fromEntries(
+  Object.entries(PERIOD_LABELS).map(([k, v]) => [v, k as Period])
+) as Record<string, Period>
+const PERIOD_OPTIONS = Object.values(PERIOD_LABELS)
+
 const period   = ref<Period>('this-week')
 const dateFrom = ref('')
 const dateTo   = ref('')
+
+const selectedPeriodLabel = computed({
+  get: () => PERIOD_LABELS[period.value],
+  set: (label: string) => { period.value = LABEL_TO_PERIOD[label] ?? 'this-week' },
+})
+
+const DATE_BOUND_MIN = '2026-03-25'
+const DATE_BOUND_MAX = new Date().toISOString().slice(0, 10)
 
 const isLongRange = computed(() => {
   if (period.value === '3-months' || period.value === '1-year') return true
@@ -132,23 +154,11 @@ const lineDatasets = computed<ChartDataset<'line', number[]>[]>(() => [{
       </div>
 
       <div class="aot-header__controls">
-        <div class="aot-period-wrap">
-          <select v-model="period" class="aot-period-select">
-            <option value="this-week">This week</option>
-            <option value="last-week">Last week</option>
-            <option value="1-month">1 month</option>
-            <option value="3-months">3 months</option>
-            <option value="1-year">1 year</option>
-            <option value="custom">Custom</option>
-          </select>
-          <svg class="aot-period-wrap__caret" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M7 10l5 5 5-5z"/>
-          </svg>
-        </div>
+        <TimeRangeDropdown v-model="selectedPeriodLabel" :options="PERIOD_OPTIONS" :show-custom="false" />
         <div v-if="period === 'custom'" class="aot-date-row">
-          <input type="date" v-model="dateFrom" class="aot-date-input" :max="dateTo || undefined" />
+          <input type="date" v-model="dateFrom" class="aot-date-input" :min="DATE_BOUND_MIN" :max="dateTo || DATE_BOUND_MAX" />
           <span class="aot-date-dash">—</span>
-          <input type="date" v-model="dateTo" class="aot-date-input" :min="dateFrom || undefined" />
+          <input type="date" v-model="dateTo" class="aot-date-input" :min="dateFrom || DATE_BOUND_MIN" :max="DATE_BOUND_MAX" />
         </div>
       </div>
     </div>
@@ -201,7 +211,7 @@ const lineDatasets = computed<ChartDataset<'line', number[]>[]>(() => [{
 
 .aot-header__meta { display: flex; flex-direction: column; gap: 3px; }
 
-.aot-title { color: #212121; font-size: 14px; font-weight: 700; white-space: nowrap; }
+.aot-title { color: #212121; font-size: 17px; font-weight: 700; white-space: nowrap; }
 
 .aot-trend { display: flex; align-items: center; gap: 6px; font-size: 14px; flex-wrap: wrap; }
 .aot-trend__sep     { color: #9ca3af; font-size: 14px; }

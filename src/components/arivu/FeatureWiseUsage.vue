@@ -2,12 +2,38 @@
 import { ref, computed } from 'vue'
 import type { ChartDataset } from 'chart.js'
 import BarChart from '@/components/charts/BarChart.vue'
+import TimeRangeDropdown from '@/components/arivu/TimeRangeDropdown.vue'
 
-type Period = 'last-week' | '1-month' | '3-months' | '1-year' | 'custom'
+type Period = 'this-week' | 'last-week' | '1-month' | '3-months' | '1-year' | 'custom'
 
-const period   = ref<Period>('last-week')
+const props = defineProps<{ modelValue: string }>()
+const emit  = defineEmits<{ 'update:modelValue': [string] }>()
+
+const PERIOD_LABELS: Record<Period, string> = {
+  'this-week': 'This week',
+  'last-week': 'Last week',
+  '1-month':   '1 month',
+  '3-months':  '3 months',
+  '1-year':    '1 year',
+  'custom':    'Custom',
+}
+const LABEL_TO_PERIOD = Object.fromEntries(
+  Object.entries(PERIOD_LABELS).map(([k, v]) => [v, k as Period])
+) as Record<string, Period>
+const PERIOD_OPTIONS = Object.values(PERIOD_LABELS)
+
 const dateFrom = ref('')
 const dateTo   = ref('')
+
+const period = computed<Period>(() => LABEL_TO_PERIOD[props.modelValue] ?? 'this-week')
+
+const selectedPeriodLabel = computed({
+  get: () => props.modelValue,
+  set: (label: string) => emit('update:modelValue', label),
+})
+
+const DATE_BOUND_MIN = '2026-03-25'
+const DATE_BOUND_MAX = new Date().toISOString().slice(0, 10)
 
 // ── Features ───────────────────────────────────────────────────────────────
 
@@ -26,6 +52,7 @@ const FEATURES = [
 type DataBlock = { values: number[] }
 
 const DATA: Record<Period, DataBlock> = {
+  'this-week': { values: [62,  31,  47,  28,  54,  21,  39] },
   'last-week': { values: [85,  42,  63,  38,  71,  29,  54] },
   '1-month':   { values: [368, 181, 274, 163, 308, 126, 233] },
   '3-months':  { values: [1104, 544, 820, 490, 924, 378, 700] },
@@ -59,22 +86,11 @@ const barDatasets = computed<ChartDataset<'bar', number[]>[]>(() => [{
       </div>
 
       <div class="fwu-header__controls">
-        <div class="fwu-period-wrap">
-          <select v-model="period" class="fwu-period-select">
-            <option value="last-week">Last week</option>
-            <option value="1-month">Last 1 month</option>
-            <option value="3-months">Last 3 months</option>
-            <option value="1-year">Last 1 year</option>
-            <option value="custom">Custom</option>
-          </select>
-          <svg class="fwu-period-caret" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M7 10l5 5 5-5z"/>
-          </svg>
-        </div>
+        <TimeRangeDropdown v-model="selectedPeriodLabel" :options="PERIOD_OPTIONS" :show-custom="false" />
         <div v-if="period === 'custom'" class="fwu-date-row">
-          <input type="date" v-model="dateFrom" class="fwu-date-input" :max="dateTo || undefined" />
+          <input type="date" v-model="dateFrom" class="fwu-date-input" :min="DATE_BOUND_MIN" :max="dateTo || DATE_BOUND_MAX" />
           <span class="fwu-date-dash">—</span>
-          <input type="date" v-model="dateTo"   class="fwu-date-input" :min="dateFrom || undefined" />
+          <input type="date" v-model="dateTo"   class="fwu-date-input" :min="dateFrom || DATE_BOUND_MIN" :max="DATE_BOUND_MAX" />
         </div>
       </div>
     </div>
@@ -125,7 +141,7 @@ const barDatasets = computed<ChartDataset<'bar', number[]>[]>(() => [{
   padding: 12px 16px;
 }
 .fwu-header__meta { display: flex; flex-direction: column; gap: 3px; }
-.fwu-title { color: #212121; font-size: 14px; font-weight: 700; white-space: nowrap; }
+.fwu-title { color: #212121; font-size: 17px; font-weight: 700; white-space: nowrap; }
 .fwu-sub   { color: #757575; font-size: 14px; }
 
 /* ── Controls ────────────────────────────────────────────────────────── */

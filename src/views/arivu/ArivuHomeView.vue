@@ -88,6 +88,43 @@ const metricCards = computed(() => {
   ]
 })
 
+const secondRowCards = [
+  {
+    label: 'Messages',
+    value: '1,28,450',
+    subtitle: '1,28,450 messages sent this month',
+    trend: 8,
+    trendLabel: 'growth from last month',
+    trendDirection: 'up' as const,
+    icon: 'forum',
+    iconBg: 'bg-[#e8f5f2]',
+    iconColor: 'text-[#075e54]',
+    detailsRoute: '/arivu/messages',
+  },
+  {
+    label: 'Modules Completed',
+    value: '6,737',
+    subtitle: '6,737 modules completed this month',
+    trend: 10,
+    trendLabel: 'growth from last month',
+    trendDirection: 'up' as const,
+    icon: 'school',
+    iconBg: 'bg-[#e8f5f2]',
+    iconColor: 'text-[#075e54]',
+  },
+  {
+    label: 'Stories Shared',
+    value: '566',
+    subtitle: '566 stories shared this month',
+    trend: 15,
+    trendLabel: 'growth from last month',
+    trendDirection: 'up' as const,
+    icon: 'bookmark',
+    iconBg: 'bg-[#e8f5f2]',
+    iconColor: 'text-[#075e54]',
+  },
+]
+
 type ChartMetric = 'librarians' | 'activities' | 'sessions'
 const activeChartMetric = ref<ChartMetric>('librarians')
 
@@ -223,15 +260,28 @@ const chartDatasets = computed(() => {
       <!-- Main -->
       <main class="ah-main">
 
-        <!-- 3 KPI Cards -->
-        <div class="ah-cards-grid">
-          <div
-            v-for="card in metricCards"
-            :key="card.label"
-            class="ah-card-wrapper"
-            @click="router.push(card.detailsRoute)"
-          >
-            <MetricCard v-bind="card" />
+        <!-- KPI cards frame -->
+        <div class="ah-cards-frame">
+          <div class="ah-cards-grid">
+            <div
+              v-for="card in metricCards"
+              :key="card.label"
+              class="ah-card-wrapper ah-card-wrapper--clickable"
+              @click="router.push(card.detailsRoute)"
+            >
+              <MetricCard v-bind="card" />
+            </div>
+          </div>
+          <div class="ah-cards-grid">
+            <div
+              v-for="card in secondRowCards"
+              :key="card.label"
+              class="ah-card-wrapper"
+              :class="{ 'ah-card-wrapper--clickable': card.detailsRoute }"
+              @click="card.detailsRoute && router.push(card.detailsRoute)"
+            >
+              <MetricCard v-bind="card" />
+            </div>
           </div>
         </div>
 
@@ -400,27 +450,37 @@ const chartDatasets = computed(() => {
   display: flex; flex-direction: column; gap: 20px; overflow-y: auto;
 }
 
+/* KPI cards frame — teal container wrapping both rows */
+.ah-cards-frame {
+  background: #e8f5f2;
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
 /* KPI cards grid — 3 equal columns */
 .ah-cards-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-  flex-shrink: 0;
+  gap: 14px;
 }
 .ah-card-wrapper {
-  cursor: pointer;
   border-radius: 10px;
   transition: box-shadow 0.15s, transform 0.15s;
 }
-.ah-card-wrapper:hover {
+.ah-card-wrapper--clickable { cursor: pointer; }
+.ah-card-wrapper--clickable:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(0,0,0,0.13);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.28);
 }
-.ah-card-wrapper:active { transform: translateY(0); }
+.ah-card-wrapper--clickable:active { transform: translateY(0); box-shadow: none; }
 
 /* Content area — left panel + right chart */
 .ah-content-area {
-  display: flex; gap: 20px; flex: 1 1 0; min-height: 0;
+  display: flex; gap: 20px; flex-shrink: 0; min-height: 360px;
 }
 
 /* Quick Actions card */
@@ -430,6 +490,7 @@ const chartDatasets = computed(() => {
   padding: 16px 20px;
   width: 367px; flex-shrink: 0;
   display: flex; flex-direction: column; gap: 16px;
+  overflow: hidden;
 }
 .ah-qa__header { display: flex; align-items: center; justify-content: space-between; }
 .ah-qa__title { font-size: 14px; font-weight: 500; color: black; }
@@ -474,14 +535,14 @@ const chartDatasets = computed(() => {
   background: white; border-radius: 10px;
   box-shadow: 0 2px 6px rgba(0,0,0,0.08);
   padding: 16px 20px;
-  flex: 1 1 0; min-width: 0;
+  flex: 1 1 0; min-width: 0; overflow: hidden;
   display: flex; flex-direction: column; gap: 16px;
 }
 .ah-chart-card__header {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
 }
 .ah-chart-card__title {
-  font-size: 14px; font-weight: 500; color: black; text-transform: uppercase; flex-shrink: 0;
+  font-size: 17px; font-weight: 500; color: black; text-transform: uppercase; flex-shrink: 0;
 }
 .ah-chart-toggles {
   display: flex; gap: 8px; flex-wrap: wrap;

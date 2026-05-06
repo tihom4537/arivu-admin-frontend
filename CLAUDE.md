@@ -100,6 +100,7 @@ rgba() opacity variants of any approved color are always allowed.
 ## Typography
 - Font: **Noto Sans** (all custom UI); Roboto (UX4G components — never override)
 - Min size: **14px** general UI; **10px** chart annotations only
+- Chart legend labels: **12px** — always use `font-size: 12px` for `.asc-legend-label` and any equivalent legend text in chart components (audit this on every chart component)
 
 ## Layout
 - Frame: **1440px** wide
